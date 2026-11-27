@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+.env
+*.log
+.terraform/
+*.tfstate
+*.tfstate.backup
+crash.log
+trivy-fs-report.txt
+trivy-image-report.txt

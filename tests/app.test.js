@@ -1,0 +1,125 @@
+// FoodFleet API tests. Run with: npm test
+// Uses only Node's built-in test runner and fetch (Node 18+), no test framework.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createApp } = require('../src/app');
+
+let server;
+let baseUrl;
+
+test.before(async () => {
+  const app = createApp();
+  await new Promise((resolve) => {
+    server = app.listen(0, () => {
+      baseUrl = `http://127.0.0.1:${server.address().port}`;
+      resolve();
+    });
+  });
+});
+
+test.after(() => {
+  server.close();
+});
+
+async function get(path) {
+  const res = await fetch(`${baseUrl}${path}`);
+  return { status: res.status, body: await res.json() };
+}
+
+async function post(path, payload) {
+  const res = await fetch(`${baseUrl}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return { status: res.status, body: await res.json() };
+}
+
+test('GET /health returns ok', async () => {
+  const { status, body } = await get('/health');
+  assert.equal(status, 200);
+  assert.equal(body.status, 'ok');
+  assert.equal(body.service, 'foodfleet');
+});
+
+test('GET /api/restaurants lists all restaurants', async () => {
+  const { status, body } = await get('/api/restaurants');
+  assert.equal(status, 200);
+  assert.equal(body.length, 4);
+  assert.ok(body.every((r) => r.id && r.name && r.cuisine));
+});
+
+test('GET /api/restaurants filters by cuisine', async () => {
+  const { status, body } = await get('/api/restaurants?cuisine=Biryani');
+  assert.equal(status, 200);
+  assert.equal(body.length, 1);
+  assert.equal(body[0].name, 'Bengaluru Biryani House');
+});
+
+test('GET /api/restaurants/:id returns one restaurant, 404 for unknown', async () => {
+  const found = await get('/api/restaurants/r3');
+  assert.equal(found.status, 200);
+  assert.equal(found.body.name, 'Green Bowl Co.');
+
+  const missing = await get('/api/restaurants/nope');
+  assert.equal(missing.status, 404);
+});
+
+test('GET /api/restaurants/:id/menu returns dishes, veg filter works', async () => {
+  const { status, body } = await get('/api/restaurants/r1/menu');
+  assert.equal(status, 200);
+  assert.equal(body.length, 4);
+
+  const veg = await get('/api/restaurants/r1/menu?veg=true');
+  assert.equal(veg.body.length, 3);
+  assert.ok(veg.body.every((item) => item.veg));
+});
+
+test('POST /api/orders creates an order with the correct total', async () => {
+  const { status, body } = await post('/api/orders', {
+    restaurantId: 'r2',
+    customerName: 'Test User',
+    items: [
+      { menuItemId: 'm5', quantity: 2 },
+      { menuItemId: 'm7', quantity: 1 },
+    ],
+  });
+  assert.equal(status, 201);
+  assert.equal(body.total, 229 * 2 + 59);
+  assert.equal(body.status, 'confirmed');
+  assert.equal(body.restaurantName, 'Bengaluru Biryani House');
+  assert.match(body.id, /^FF-/);
+
+  const fetched = await get(`/api/orders/${body.id}`);
+  assert.equal(fetched.status, 200);
+  assert.equal(fetched.body.total, body.total);
+});
+
+test('POST /api/orders rejects bad input', async () => {
+  const empty = await post('/api/orders', { restaurantId: 'r1', items: [] });
+  assert.equal(empty.status, 400);
+
+  const badRestaurant = await post('/api/orders', {
+    restaurantId: 'nope',
+    items: [{ menuItemId: 'm1', quantity: 1 }],
+  });
+  assert.equal(badRestaurant.status, 400);
+
+  const badItem = await post('/api/orders', {
+    restaurantId: 'r1',
+    items: [{ menuItemId: 'm99', quantity: 1 }],
+  });
+  assert.equal(badItem.status, 400);
+
+  const badQuantity = await post('/api/orders', {
+    restaurantId: 'r1',
+    items: [{ menuItemId: 'm1', quantity: 0 }],
+  });
+  assert.equal(badQuantity.status, 400);
+});
+
+test('GET /api/orders/:id returns 404 for unknown order', async () => {
+  const { status } = await get('/api/orders/FF-99999');
+  assert.equal(status, 404);
+});

@@ -1,0 +1,20 @@
+# FoodFleet — example variables.
+# Copy this file to terraform.tfvars and fill in YOUR values:
+#   cp terraform.tfvars.example terraform.tfvars
+# terraform.tfvars is git-ignored. Never commit real IPs, keys or passwords.
+
+aws_region = "ap-south-1"
+
+# REQUIRED: your own public IP in CIDR form, so SSH is open only to you.
+# Find it with: curl -s https://checkip.amazonaws.com
+allowed_ssh_cidr = "203.0.113.10/32"
+
+# Who may reach Jenkins (8080), SonarQube (9000) and the app (3000).
+# 0.0.0.0/0 = anyone (demo only). For real use, set this to your IP too.
+allowed_ui_cidr = "0.0.0.0/0"
+
+# Optional: name of an existing EC2 key pair. Leave empty to use SSM only.
+key_name = ""
+
+# Jenkins + SonarQube + Docker need at least 8 GB RAM. Do not go below t3.large.
+instance_type = "t3.large"

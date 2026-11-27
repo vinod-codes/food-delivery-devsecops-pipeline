@@ -1,0 +1,9 @@
+# FoodFleet — Trivy ignore file.
+# Add a CVE here ONLY after you have read the finding and decided the risk is
+# acceptable (for example: the vulnerable code path is never used by this app).
+# Every entry must carry a short reason as a comment above it.
+#
+# Format: one CVE id per line, for example:
+# # Node 20 base image, not exploitable in this app because we never parse
+# # untrusted YAML.
+# CVE-2024-00000
