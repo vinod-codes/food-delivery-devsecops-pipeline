@@ -1,4 +1,21 @@
-# FoodFleet — Food Delivery App with a DevSecOps CI/CD Pipeline
+<div align="center">
+
+# 🍔 FoodFleet
+
+**A food delivery demo app with a complete DevSecOps CI/CD pipeline**
+
+[![Node.js](https://img.shields.io/badge/Node.js-24%20LTS-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4.22-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![Terraform](https://img.shields.io/badge/Terraform-1.17-7B42BC?logo=terraform&logoColor=white)](https://www.terraform.io/)
+[![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
+[![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![SonarQube](https://img.shields.io/badge/SonarQube-26.11-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
+[![Tests](https://img.shields.io/badge/Tests-8%2F8%20passing-brightgreen)](tests/app.test.js)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+[Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
+
+</div>
 
 FoodFleet is a food delivery demo application with a complete DevSecOps
 pipeline: infrastructure as code with Terraform, continuous integration with
@@ -15,6 +32,25 @@ something real to build, test, scan and deploy.
 > [Testing](#testing) and [Screenshots](#screenshots)), but no AWS resources
 > have been provisioned and no pipeline run has happened yet. Nothing in this
 > README claims a deployment that has not happened.
+
+## Contents
+
+- [Features](#features)
+- [Technologies used](#technologies-used)
+- [Architecture](#architecture)
+- [DevSecOps workflow](#devsecops-workflow)
+- [Prerequisites](#prerequisites)
+- [Repository structure](#repository-structure)
+- [Setup instructions](#setup-instructions)
+- [Configuration](#configuration)
+- [Jenkins pipeline explanation](#jenkins-pipeline-explanation)
+- [Security scanning explanation](#security-scanning-explanation)
+- [Deployment steps](#deployment-steps)
+- [Screenshots](#screenshots)
+- [Testing](#testing)
+- [Troubleshooting](#troubleshooting)
+- [Cleanup instructions](#cleanup-instructions)
+- [Author](#author)
 
 ## Features
 
