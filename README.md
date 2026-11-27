@@ -173,6 +173,8 @@ To run the full pipeline:
 │   ├── iam.tf            # Least-privilege IAM role (logs + SSM only)
 │   ├── outputs.tf        # Instance IP, app/Jenkins/SonarQube URLs
 │   └── terraform.tfvars.example
+├── docs/
+│   └── screenshots/    # SVG transcripts of real local runs (tests, app, terraform)
 ├── scripts/
 │   ├── install-tools.sh  # Installs Docker, Java, Jenkins, Node, Trivy
 │   └── destroy.sh        # terraform destroy + local Docker cleanup
