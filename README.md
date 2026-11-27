@@ -12,10 +12,9 @@ something real to build, test, scan and deploy.
 
 > **Status: not yet deployed.** The code, pipeline and infrastructure in this
 > repository have been written and tested locally (see
-> [Testing](#testing)), but no AWS resources have been provisioned and no
-> pipeline run has happened yet. Screenshots and deployment evidence will be
-> added after the first real run. Nothing in this README claims a deployment
-> that has not happened.
+> [Testing](#testing) and [Screenshots](#screenshots)), but no AWS resources
+> have been provisioned and no pipeline run has happened yet. Nothing in this
+> README claims a deployment that has not happened.
 
 ## Features
 
@@ -276,8 +275,9 @@ Other security choices in this project:
    ```
 
    Note the `app_url`, `jenkins_url` and `sonarqube_url` outputs. The
-   `install-tools.sh` user data script installs Docker, Java 17, Jenkins,
-   Node.js 20 and Trivy on first boot (takes a few minutes).
+   `install-tools.sh` user data script installs Docker, Java 21, Jenkins,
+   Node.js 24, SonarQube, PostgreSQL and Trivy on first boot (takes a few
+   minutes).
 2. Wait for the tools to finish installing, then open Jenkins at the printed
    URL. Get the initial admin password from the host:
    `sudo cat /var/lib/jenkins/secrets/initialAdminPassword`.
@@ -290,9 +290,28 @@ Other security choices in this project:
 
 ## Screenshots
 
-Screenshots of the Jenkins pipeline run, the SonarQube dashboard, the Trivy
-reports and the running app will be added here after the first real pipeline
-run. None are included yet because no deployment has happened.
+Real output from running the project locally on 27 November 2026. These are
+terminal transcripts rendered as SVG — the text is the verbatim output of
+the commands shown.
+
+### Unit tests — 8/8 passing
+
+![npm test output](docs/screenshots/01-npm-test.svg)
+
+### App running locally — health check and order flow
+
+![FoodFleet app running locally](docs/screenshots/02-app-live.svg)
+
+### Terraform — formatting and validation
+
+![Terraform fmt and validate](docs/screenshots/03-terraform-validate.svg)
+
+### What is not screenshotted
+
+Jenkins pipeline runs, Docker builds, SonarQube analysis and Trivy scans
+cannot run on this machine (no Docker, Jenkins or SonarQube here, and no AWS
+account has been provisioned), so there are no screenshots of them — and none
+have been faked. They will be added after the first real pipeline run.
 
 ## Testing
 
@@ -326,7 +345,7 @@ terraform -chdir=terraform validate
 | Problem | What to check |
 | --- | --- |
 | `npm test` fails | Run `npm install` first; requires Node.js 18+. |
-| Jenkins cannot find `node20` / `jdk17` | The tool names in Manage Jenkins → Tools must match the names in `Jenkinsfile` exactly. |
+| Jenkins cannot find `node24` / `jdk21` | The tool names in Manage Jenkins → Tools must match the names in `Jenkinsfile` exactly. |
 | SonarQube stage hangs | The SonarQube webhook URL must point at Jenkins (`/sonarqube-webhook/`), and Jenkins must be reachable from SonarQube. |
 | Quality gate fails | Open the SonarQube dashboard, read the failing conditions (coverage, duplications, issues), fix the code, and rebuild. |
 | Trivy reports HIGH/CRITICAL findings | Read the report. Fix by updating the dependency or base image; only use `.trivyignore` for findings you have read and accepted. |
