@@ -1,7 +1,7 @@
 // FoodFleet — declarative CI/CD pipeline with DevSecOps gates.
 //
 // Required Jenkins setup (one time, see README):
-//   Tools:  jdk17 (Temurin 17), node20 (Node.js 20 LTS), sonar-scanner,
+//   Tools:  jdk21 (Temurin 21), node24 (Node.js 24 LTS), sonar-scanner,
 //           docker (Docker CLI)
 //   Credentials: sonar-token (Secret text, SonarQube token)
 //                docker-creds (Username with password, DockerHub)
@@ -22,8 +22,8 @@ pipeline {
     agent any
 
     tools {
-        jdk 'jdk17'
-        nodejs 'node20'
+        jdk 'jdk21'
+        nodejs 'node24'
     }
 
     parameters {

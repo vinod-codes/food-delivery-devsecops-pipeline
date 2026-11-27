@@ -30,7 +30,7 @@ terraform apply
 
 ## Cost warning
 
-A `t3.large` instance running 24/7 costs roughly Rs 6,000-7,000 a month in
+A `t3.large` instance running 24/7 costs roughly Rs 5,500-6,500 a month in
 ap-south-1, plus EBS storage. This project creates real, chargeable AWS
 resources. Destroy everything when you are done:
 
@@ -48,3 +48,7 @@ cd ..
 - **No AdministratorAccess:** the instance role can only write logs and use
   SSM Session Manager. It cannot create or delete other AWS resources.
 - **Local Terraform state:** state files are git-ignored. Do not commit them.
+- **AWS provider pinned to 5.x:** the lock file pins `hashicorp/aws` 5.100.0
+  (the latest 5.x release). Provider 6.x is the current major release with
+  breaking changes — upgrade only by following the official v6 upgrade
+  guide and reviewing `terraform plan` before applying.

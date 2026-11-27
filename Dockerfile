@@ -3,15 +3,15 @@
 # Stage 1 installs production dependencies only; stage 2 runs the app as a
 # non-root user with a healthcheck. No secrets are baked into the image.
 
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM node:20-alpine AS runtime
+FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-# node:20-alpine already ships a non-root "node" user (uid 1000).
+# node:24-alpine already ships a non-root "node" user (uid 1000).
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY src ./src

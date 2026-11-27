@@ -34,13 +34,13 @@ something real to build, test, scan and deploy.
 
 | Layer | Tools |
 | --- | --- |
-| Application | Node.js 20, Express |
+| Application | Node.js 24 LTS, Express 4.22 |
 | Testing | Node.js built-in test runner (`node --test`) |
 | Containers | Docker (multi-stage build) |
 | CI/CD | Jenkins (declarative pipeline) |
-| Code quality | SonarQube + SonarScanner |
-| Security scanning | Trivy (filesystem + image) |
-| Infrastructure | Terraform, AWS (VPC, EC2, IAM) |
+| Code quality | SonarQube 26.11 Community Build + SonarScanner |
+| Security scanning | Trivy 0.76 (filesystem + image) |
+| Infrastructure | Terraform 1.17, AWS provider 5.x (VPC, EC2, IAM) |
 | Registry | DockerHub |
 
 ## Architecture
@@ -114,7 +114,11 @@ To run the full pipeline:
 - An AWS account with a payment method (the infrastructure is chargeable)
 - Terraform 1.5 or newer
 - A DockerHub account (for the image registry)
-- A SonarQube server (runs on the same EC2 host in this setup)
+- A SonarQube server — installed automatically as Docker containers
+  (SonarQube Community Build 26.11 + PostgreSQL 17) by
+  `scripts/install-tools.sh` on the EC2 host. First login is `admin` /
+  `admin`; change it immediately. The database password is generated on the
+  host and stored in `/root/sonarqube-db-password.txt`.
 
 ## Repository structure
 
@@ -204,8 +208,8 @@ key) live in Jenkins itself, referenced by ID only.
 The pipeline is defined in `Jenkinsfile` (declarative syntax). Before the
 first run, configure Jenkins once:
 
-**Tools** (Manage Jenkins → Tools): `jdk17` (Temurin 17), `node20`
-(Node.js 20 LTS), `sonar-scanner`, `docker` (Docker CLI).
+**Tools** (Manage Jenkins → Tools): `jdk21` (Temurin 21), `node24`
+(Node.js 24 LTS), `sonar-scanner`, `docker` (Docker CLI).
 
 **Credentials** (Manage Jenkins → Credentials):
 
@@ -346,7 +350,7 @@ finishes, check the AWS console (EC2, VPC, EBS) to confirm nothing is left
 running.
 
 Estimated cost while running: a `t3.large` instance in `ap-south-1` costs
-roughly Rs 6,000-7,000 a month if left running 24/7, plus EBS storage. A
+roughly Rs 5,500-6,500 a month if left running 24/7, plus EBS storage. A
 weekend of learning costs roughly Rs 400-500. Never leave the host running
 between sessions.
 

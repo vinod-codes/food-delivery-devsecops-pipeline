@@ -5,7 +5,7 @@
 # production layout: in production Jenkins, SonarQube and the app would each
 # live on separate hosts or managed services.
 #
-# Cost warning: a t3.large running 24/7 costs roughly Rs 6,000-7,000 a month
+# Cost warning: a t3.large running 24/7 costs roughly Rs 5,500-6,500 a month
 # in ap-south-1. Run it only while you are working on the project, then
 # destroy it with scripts/destroy.sh.
 
@@ -37,7 +37,7 @@ resource "aws_instance" "host" {
     volume_type = "gp3"
   }
 
-  # Installs Docker, Java 17, Jenkins, Node.js 20 and Trivy on first boot.
+  # Installs Docker, Java 21, Jenkins, Node.js 24, SonarQube, PostgreSQL and Trivy on first boot.
   user_data = file("${path.module}/../scripts/install-tools.sh")
 
   tags = {
