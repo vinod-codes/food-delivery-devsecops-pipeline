@@ -10,14 +10,14 @@
 <text x="22" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#79c0ff">&gt; foodfleet@1.0.0 test</text>
 <text x="22" y="101" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#79c0ff">&gt; node --test tests/app.test.js</text>
 <text x="22" y="122" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#c9d1d9"> </text>
-<text x="22" y="143" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /health returns ok (50.399455ms)</text>
-<text x="22" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/restaurants lists all restaurants (6.768355ms)</text>
-<text x="22" y="185" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/restaurants filters by cuisine (7.797772ms)</text>
-<text x="22" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/restaurants/:id returns one restaurant, 404 for unknown (8.611976ms)</text>
-<text x="22" y="227" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/restaurants/:id/menu returns dishes, veg filter works (12.175503ms)</text>
-<text x="22" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ POST /api/orders creates an order with the correct total (81.408821ms)</text>
-<text x="22" y="269" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ POST /api/orders rejects bad input (35.081918ms)</text>
-<text x="22" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/orders/:id returns 404 for unknown order (6.200151ms)</text>
+<text x="22" y="143" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /health returns ok (98.704346ms)</text>
+<text x="22" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/restaurants lists all restaurants (14.098318ms)</text>
+<text x="22" y="185" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/restaurants filters by cuisine (77.266259ms)</text>
+<text x="22" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/restaurants/:id returns one restaurant, 404 for unknown (19.356935ms)</text>
+<text x="22" y="227" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/restaurants/:id/menu returns dishes, veg filter works (74.183685ms)</text>
+<text x="22" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ POST /api/orders creates an order with the correct total (110.947801ms)</text>
+<text x="22" y="269" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ POST /api/orders rejects bad input (30.675212ms)</text>
+<text x="22" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#7ee787">✔ GET /api/orders/:id returns 404 for unknown order (55.502083ms)</text>
 <text x="22" y="311" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8b949e">ℹ tests 8</text>
 <text x="22" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8b949e">ℹ suites 0</text>
 <text x="22" y="353" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8b949e">ℹ pass 8</text>
@@ -25,5 +25,5 @@
 <text x="22" y="395" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8b949e">ℹ cancelled 0</text>
 <text x="22" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8b949e">ℹ skipped 0</text>
 <text x="22" y="437" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8b949e">ℹ todo 0</text>
-<text x="22" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8b949e">ℹ duration_ms 893.44021</text>
+<text x="22" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8b949e">ℹ duration_ms 1391.96053</text>
 </svg>

@@ -328,7 +328,7 @@ Other security choices in this project:
 
 ## Screenshots
 
-Real output from running the project locally on 27 November 2026. These are
+Real output from running the project locally on 28 November 2026. These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
