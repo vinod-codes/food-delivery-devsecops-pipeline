@@ -147,7 +147,7 @@ To run the app locally:
 To run the full pipeline:
 
 - An AWS account with a payment method (the infrastructure is chargeable)
-- Terraform 1.5 or newer
+- Terraform 1.16 or newer
 - A DockerHub account (for the image registry)
 - A SonarQube server — installed automatically as Docker containers
   (SonarQube Community Build 26.11 + PostgreSQL 17) by

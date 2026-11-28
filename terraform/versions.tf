@@ -2,7 +2,7 @@
 # Run: terraform init && terraform fmt && terraform validate && terraform plan
 
 terraform {
-  required_version = ">= 1.5.0"
+  required_version = ">= 1.16.0"
 
   required_providers {
     aws = {
