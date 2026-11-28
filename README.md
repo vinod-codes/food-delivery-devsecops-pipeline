@@ -5,7 +5,7 @@
 **A food delivery demo app with a complete DevSecOps CI/CD pipeline**
 
 [![Node.js](https://img.shields.io/badge/Node.js-24%20LTS-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-4.22-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![Express](https://img.shields.io/badge/Express-5.3-000000?logo=express&logoColor=white)](https://expressjs.com/)
 [![Terraform](https://img.shields.io/badge/Terraform-1.17-7B42BC?logo=terraform&logoColor=white)](https://www.terraform.io/)
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
@@ -69,7 +69,7 @@ something real to build, test, scan and deploy.
 
 | Layer | Tools |
 | --- | --- |
-| Application | Node.js 24 LTS, Express 4.22 |
+| Application | Node.js 24 LTS, Express 5.3 |
 | Testing | Node.js built-in test runner (`node --test`) |
 | Containers | Docker (multi-stage build) |
 | CI/CD | Jenkins (declarative pipeline) |
