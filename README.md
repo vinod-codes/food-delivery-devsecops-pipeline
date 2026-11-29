@@ -150,7 +150,7 @@ To run the full pipeline:
 - Terraform 1.16 or newer
 - A DockerHub account (for the image registry)
 - A SonarQube server — installed automatically as Docker containers
-  (SonarQube Community Build 26.11 + PostgreSQL 17) by
+  (SonarQube Community Build 26.11 + PostgreSQL 18) by
   `scripts/install-tools.sh` on the EC2 host. First login is `admin` /
   `admin`; change it immediately. The database password is generated on the
   host and stored in `/root/sonarqube-db-password.txt`.

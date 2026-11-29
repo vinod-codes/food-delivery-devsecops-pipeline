@@ -58,7 +58,7 @@ docker run -d --name sonarqube-db --restart unless-stopped \
   -e POSTGRES_PASSWORD="$SONAR_DB_PASSWORD" \
   -e POSTGRES_DB=sonar \
   -v sonarqube-db-data:/var/lib/postgresql/data \
-  postgres:17
+  postgres:18
 
 # Wait for PostgreSQL to accept connections before starting SonarQube.
 for i in $(seq 1 30); do
