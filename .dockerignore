@@ -1,0 +1,18 @@
+# FoodFleet — files excluded from the Docker build context.
+# The Dockerfile only needs package.json, package-lock.json and src/, so
+# everything else stays out of the image build: smaller context, faster
+# builds, and no chance of node_modules or Terraform state leaking into
+# a layer.
+node_modules/
+.git/
+.github/
+terraform/
+docs/
+tests/
+scripts/
+*.log
+*.tfstate
+*.tfstate.backup
+.terraform/
+trivy-fs-report.txt
+trivy-image-report.txt
