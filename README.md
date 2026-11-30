@@ -74,7 +74,7 @@ something real to build, test, scan and deploy.
 | Containers | Docker (multi-stage build) |
 | CI/CD | Jenkins (declarative pipeline) |
 | Code quality | SonarQube 26.11 Community Build + SonarScanner |
-| Security scanning | Trivy 0.76 (filesystem + image) |
+| Security scanning | Trivy 0.76.2 (filesystem + image) |
 | Infrastructure | Terraform 1.17, AWS provider 5.x (VPC, EC2, IAM) |
 | Registry | DockerHub |
 
@@ -179,6 +179,7 @@ To run the full pipeline:
 │   ├── install-tools.sh  # Installs Docker, Java, Jenkins, Node, Trivy
 │   └── destroy.sh        # terraform destroy + local Docker cleanup
 ├── Dockerfile            # Multi-stage build, non-root user, healthcheck
+├── .dockerignore         # Keeps node_modules, Terraform state and docs out of the build context
 ├── Jenkinsfile           # Declarative pipeline (see workflow above)
 ├── sonar-project.properties
 ├── .trivyignore          # Empty by design; add CVEs only with a reason
@@ -210,6 +211,9 @@ docker build -t foodfleet .
 docker run -d --name foodfleet -p 3000:3000 foodfleet
 curl http://localhost:3000/health
 ```
+
+The image pins Node.js 24.22.3 (the 11 November 2026 security release) in
+both build stages — see the comment at the top of `Dockerfile`.
 
 ## Configuration
 
@@ -272,7 +276,9 @@ successful.
 
 ## Security scanning explanation
 
-Two Trivy scans run in the pipeline:
+Two Trivy scans run in the pipeline (Trivy 0.76.2, the 5 November 2026
+security update — the version installed by `scripts/install-tools.sh` from
+the Trivy apt repository):
 
 - **Filesystem scan** (`trivy fs .`) runs after the tests. It scans the
   source code and installed npm dependencies for known vulnerabilities.
@@ -328,7 +334,7 @@ Other security choices in this project:
 
 ## Screenshots
 
-Real output from running the project locally on 28 November 2026. These are
+Real output from running the project locally on 30 November 2026. These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
