@@ -74,7 +74,7 @@ something real to build, test, scan and deploy.
 | Containers | Docker (multi-stage build) |
 | CI/CD | Jenkins (declarative pipeline) |
 | Code quality | SonarQube 26.11 Community Build + SonarScanner |
-| Security scanning | Trivy 0.76.2 (filesystem + image) |
+| Security scanning | Trivy 0.77.0 (filesystem + image) |
 | Infrastructure | Terraform 1.17, AWS provider 5.x (VPC, EC2, IAM) |
 | Registry | DockerHub |
 
@@ -276,9 +276,9 @@ successful.
 
 ## Security scanning explanation
 
-Two Trivy scans run in the pipeline (Trivy 0.76.2, the 5 November 2026
-security update — the version installed by `scripts/install-tools.sh` from
-the Trivy apt repository):
+Two Trivy scans run in the pipeline (Trivy 0.77.0, released 1 December 2026
+— the version installed by `scripts/install-tools.sh` from the Trivy apt
+repository):
 
 - **Filesystem scan** (`trivy fs .`) runs after the tests. It scans the
   source code and installed npm dependencies for known vulnerabilities.
