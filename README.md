@@ -212,8 +212,8 @@ docker run -d --name foodfleet -p 3000:3000 foodfleet
 curl http://localhost:3000/health
 ```
 
-The image pins Node.js 24.22.3 (the 11 November 2026 security release) in
-both build stages — see the comment at the top of `Dockerfile`.
+The image pins Node.js 24.23.0 (the 30 November 2026 LTS release, the
+current 24.x line) in both build stages — see the comment at the top of `Dockerfile`.
 
 ## Configuration
 
