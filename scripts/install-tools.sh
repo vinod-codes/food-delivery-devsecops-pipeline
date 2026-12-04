@@ -38,11 +38,16 @@ systemctl restart jenkins || true
 
 # SonarQube Community Build + PostgreSQL, as Docker containers.
 # SonarQube needs a real database for lasting use (the embedded H2 database
-# is evaluation-only), and vm.max_map_count must be at least 262144.
+# is evaluation-only), and its embedded Elasticsearch needs the host limits
+# SonarSource documents: vm.max_map_count at least 524288 and fs.file-max
+# at least 131072. With lower values Elasticsearch fails its bootstrap check
+# and SonarQube stops right after starting.
 # The database password is generated on this host only and stored in a
 # root-only file — it is never written into this repository.
-sysctl -w vm.max_map_count=262144
-grep -q "vm.max_map_count" /etc/sysctl.conf 2>/dev/null || echo "vm.max_map_count=262144" >> /etc/sysctl.conf
+sysctl -w vm.max_map_count=524288
+sysctl -w fs.file-max=131072
+grep -q "vm.max_map_count" /etc/sysctl.conf 2>/dev/null || echo "vm.max_map_count=524288" >> /etc/sysctl.conf
+grep -q "fs.file-max" /etc/sysctl.conf 2>/dev/null || echo "fs.file-max=131072" >> /etc/sysctl.conf
 
 docker network create foodfleet 2>/dev/null || true
 
@@ -77,7 +82,7 @@ docker run -d --name sonarqube --restart unless-stopped \
   -v sonarqube-data:/opt/sonarqube/data \
   -v sonarqube-logs:/opt/sonarqube/logs \
   -v sonarqube-extensions:/opt/sonarqube/extensions \
-  sonarqube:26.11.0.134175-community
+  sonarqube:26.12.0.136340-community
 
 echo "SonarQube starting at http://<host-ip>:9000 (default login admin / admin — change it on first login)."
 echo "Database password is stored on this host only: /root/sonarqube-db-password.txt"
