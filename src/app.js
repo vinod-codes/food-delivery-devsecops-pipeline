@@ -76,8 +76,8 @@ function createApp() {
     const menu = menus[restaurantId];
     const lines = [];
     for (const item of items) {
-      if (!item || typeof item.quantity !== 'number' || item.quantity < 1) {
-        return res.status(400).json({ error: 'Each item needs a menuItemId and a quantity of at least 1' });
+      if (!item || !Number.isInteger(item.quantity) || item.quantity < 1) {
+        return res.status(400).json({ error: 'Each item needs a menuItemId and a whole-number quantity of at least 1' });
       }
       const dish = menu.find((m) => m.id === item.menuItemId);
       if (!dish) {
