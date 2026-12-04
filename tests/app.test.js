@@ -117,6 +117,14 @@ test('POST /api/orders rejects bad input', async () => {
     items: [{ menuItemId: 'm1', quantity: 0 }],
   });
   assert.equal(badQuantity.status, 400);
+
+  // Fractional quantities make no sense for food items: the total would
+  // be a fraction of a dish price, so they are rejected like zero.
+  const fractionalQuantity = await post('/api/orders', {
+    restaurantId: 'r1',
+    items: [{ menuItemId: 'm1', quantity: 1.5 }],
+  });
+  assert.equal(fractionalQuantity.status, 400);
 });
 
 test('GET /api/orders/:id returns 404 for unknown order', async () => {
