@@ -9,7 +9,7 @@
 [![Terraform](https://img.shields.io/badge/Terraform-1.17-7B42BC?logo=terraform&logoColor=white)](https://www.terraform.io/)
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![SonarQube](https://img.shields.io/badge/SonarQube-26.11-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
+[![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
 [![Tests](https://img.shields.io/badge/Tests-8%2F8%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -73,7 +73,7 @@ something real to build, test, scan and deploy.
 | Testing | Node.js built-in test runner (`node --test`) |
 | Containers | Docker (multi-stage build) |
 | CI/CD | Jenkins (declarative pipeline) |
-| Code quality | SonarQube 26.11 Community Build + SonarScanner |
+| Code quality | SonarQube 26.12 Community Build + SonarScanner |
 | Security scanning | Trivy 0.77.0 (filesystem + image) |
 | Infrastructure | Terraform 1.17, AWS provider 5.x (VPC, EC2, IAM) |
 | Registry | DockerHub |
@@ -150,7 +150,7 @@ To run the full pipeline:
 - Terraform 1.16 or newer
 - A DockerHub account (for the image registry)
 - A SonarQube server — installed automatically as Docker containers
-  (SonarQube Community Build 26.11 + PostgreSQL 18) by
+  (SonarQube Community Build 26.12 + PostgreSQL 18) by
   `scripts/install-tools.sh` on the EC2 host. First login is `admin` /
   `admin`; change it immediately. The database password is generated on the
   host and stored in `/root/sonarqube-db-password.txt`.
