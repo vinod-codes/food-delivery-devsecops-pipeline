@@ -73,9 +73,9 @@ something real to build, test, scan and deploy.
 | Testing | Node.js built-in test runner (`node --test`) |
 | Containers | Docker (multi-stage build) |
 | CI/CD | Jenkins (declarative pipeline) |
-| Code quality | SonarQube 26.12 Community Build + SonarScanner |
+| Code quality | SonarQube 26.12.0.136340 Community Build + SonarScanner |
 | Security scanning | Trivy 0.77.0 (filesystem + image) |
-| Infrastructure | Terraform 1.17, AWS provider 5.x (VPC, EC2, IAM) |
+| Infrastructure | Terraform 1.17.3, AWS provider 5.x (VPC, EC2, IAM) |
 | Registry | DockerHub |
 
 ## Architecture
