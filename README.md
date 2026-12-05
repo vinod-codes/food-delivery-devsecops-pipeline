@@ -214,6 +214,9 @@ curl http://localhost:3000/health
 
 The image pins Node.js 24.23.0 (the 30 November 2026 LTS release, the
 current 24.x line) in both build stages — see the comment at the top of `Dockerfile`.
+Node.js has scheduled security releases for 9 December 2026 across the
+22.x, 24.x and 26.x lines (highest severity rated HIGH) — re-pin the base
+image once the 24.x patch lands.
 
 ## Configuration
 
