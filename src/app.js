@@ -10,7 +10,21 @@ let nextOrderNumber = 1000;
 
 function createApp() {
   const app = express();
-  app.use(express.json());
+  // Cap JSON bodies at 100kb: a real order payload is a few hundred
+  // bytes, so anything bigger is not a real order — reject it instead of
+  // letting a huge body eat memory. Defense in depth next to the
+  // body-parser fix (CVE-2026-111181): oversized or compressed payloads
+  // should fail fast, before they reach the order logic.
+  app.use(express.json({ limit: '100kb' }));
+
+  // Answer an oversized body with a JSON 413, not Express's default HTML
+  // error page (and without dumping a stack trace to the server log).
+  app.use((err, req, res, next) => {
+    if (err && err.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'Request body too large (limit 100kb)' });
+    }
+    return next(err);
+  });
 
   // Landing page: a tiny human-readable overview of the API.
   app.get('/', (req, res) => {
