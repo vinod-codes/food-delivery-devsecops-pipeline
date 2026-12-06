@@ -10,7 +10,7 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
-[![Tests](https://img.shields.io/badge/Tests-8%2F8%20passing-brightgreen)](tests/app.test.js)
+[![Tests](https://img.shields.io/badge/Tests-9%2F9%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
@@ -56,7 +56,7 @@ something real to build, test, scan and deploy.
 
 - Restaurant listing with cuisine and area filters
 - Menu browsing with a vegetarian-only filter
-- Order placement with server-side validation and total calculation
+- Order placement with server-side validation and total calculation; JSON request bodies capped at 100kb
 - Order lookup by order ID
 - `/health` endpoint for Docker healthchecks and deploy verification
 - Unit tests covering every endpoint, including error cases
@@ -337,11 +337,13 @@ Other security choices in this project:
 
 ## Screenshots
 
-Real output from running the project locally on 4 December 2026. These are
+Real output from running the project locally on 6 December 2026 (tests
+and app; the Terraform screenshot was rendered on 4 December and
+re-verified with identical output on 6 December). These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
-### Unit tests — 8/8 passing
+### Unit tests — 9/9 passing
 
 ![npm test output](docs/screenshots/01-npm-test.svg)
 
@@ -378,6 +380,7 @@ The test suite (`tests/app.test.js`, run with `node --test tests/app.test.js`)
 - Order lookup by ID (including 404)
 - Rejection of bad orders: empty items, unknown restaurant, unknown menu
   item, quantity below 1
+- Oversized JSON bodies are rejected with a 413 JSON error
 
 Also run before every push:
 
