@@ -131,3 +131,21 @@ test('GET /api/orders/:id returns 404 for unknown order', async () => {
   const { status } = await get('/api/orders/FF-99999');
   assert.equal(status, 404);
 });
+
+test('POST /api/orders rejects an oversized JSON body', async () => {
+  // A real order payload is a few hundred bytes; anything over the 100kb
+  // body limit is rejected with 413 instead of being parsed.
+  const huge = {
+    restaurantId: 'r1',
+    items: [{ menuItemId: 'm1', quantity: 1 }],
+    padding: 'x'.repeat(200 * 1024),
+  };
+  const res = await fetch(`${baseUrl}/api/orders`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(huge),
+  });
+  assert.equal(res.status, 413);
+  const body = await res.json();
+  assert.equal(body.error, 'Request body too large (limit 100kb)');
+});
