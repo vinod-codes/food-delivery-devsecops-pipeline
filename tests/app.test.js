@@ -57,6 +57,17 @@ test('GET /api/restaurants filters by cuisine', async () => {
   assert.equal(body[0].name, 'Bengaluru Biryani House');
 });
 
+test('GET /api/restaurants filters by area', async () => {
+  const { status, body } = await get('/api/restaurants?area=Indiranagar');
+  assert.equal(status, 200);
+  assert.equal(body.length, 1);
+  assert.equal(body[0].name, 'Bengaluru Biryani House');
+
+  const missing = await get('/api/restaurants?area=Nowhere');
+  assert.equal(missing.status, 200);
+  assert.equal(missing.body.length, 0);
+});
+
 test('GET /api/restaurants/:id returns one restaurant, 404 for unknown', async () => {
   const found = await get('/api/restaurants/r3');
   assert.equal(found.status, 200);
