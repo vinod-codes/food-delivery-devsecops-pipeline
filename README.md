@@ -337,9 +337,9 @@ Other security choices in this project:
 
 ## Screenshots
 
-Real output from running the project locally on 7 December 2026 (tests
+Real output from running the project locally on 8 December 2026 (tests
 and app; the Terraform screenshot was rendered on 4 December and
-re-verified with identical output on 7 December). These are
+re-verified with identical output on 8 December). These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
