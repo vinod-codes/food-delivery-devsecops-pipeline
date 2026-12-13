@@ -10,6 +10,22 @@ let nextOrderNumber = 1000;
 
 function createApp() {
   const app = express();
+  // Do not advertise the framework version in response headers.
+  app.disable('x-powered-by');
+
+  // Basic hardening headers on every response. The API returns JSON and
+  // one static landing page, so framing is never needed and API data
+  // must not be cached by shared proxies.
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    if (req.path.startsWith('/api')) {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+    next();
+  });
+
   // Cap JSON bodies at 100kb: a real order payload is a few hundred
   // bytes, so anything bigger is not a real order — reject it instead of
   // letting a huge body eat memory. Defense in depth next to the
@@ -17,11 +33,15 @@ function createApp() {
   // should fail fast, before they reach the order logic.
   app.use(express.json({ limit: '100kb' }));
 
-  // Answer an oversized body with a JSON 413, not Express's default HTML
-  // error page (and without dumping a stack trace to the server log).
+  // Answer body-parser failures with JSON, not Express's default HTML
+  // error page (and without dumping a stack trace to the server log):
+  // 413 for an oversized body, 400 for malformed JSON.
   app.use((err, req, res, next) => {
     if (err && err.type === 'entity.too.large') {
       return res.status(413).json({ error: 'Request body too large (limit 100kb)' });
+    }
+    if (err && err.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'Request body is not valid JSON' });
     }
     return next(err);
   });
@@ -77,11 +97,25 @@ function createApp() {
   });
 
   // Place an order: { restaurantId, items: [{ menuItemId, quantity }] }
+  // Order-size caps: a real order is a handful of dishes. The caps stop
+  // a single request from creating absurd totals or bloating the
+  // in-memory order store.
+  const MAX_ITEMS_PER_ORDER = 20;
+  const MAX_QUANTITY_PER_ITEM = 20;
+  const MAX_CUSTOMER_NAME_LENGTH = 100;
+
   app.post('/api/orders', (req, res) => {
     const { restaurantId, items, customerName } = req.body || {};
 
     if (!restaurantId || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: 'restaurantId and a non-empty items list are required' });
+    }
+    if (items.length > MAX_ITEMS_PER_ORDER) {
+      return res.status(400).json({ error: `An order can contain at most ${MAX_ITEMS_PER_ORDER} items` });
+    }
+    if (customerName !== undefined
+        && (typeof customerName !== 'string' || customerName.trim().length > MAX_CUSTOMER_NAME_LENGTH)) {
+      return res.status(400).json({ error: `customerName must be a string of at most ${MAX_CUSTOMER_NAME_LENGTH} characters` });
     }
     const restaurant = restaurants.find((r) => r.id === restaurantId);
     if (!restaurant) {
@@ -90,8 +124,8 @@ function createApp() {
     const menu = menus[restaurantId];
     const lines = [];
     for (const item of items) {
-      if (!item || !Number.isInteger(item.quantity) || item.quantity < 1) {
-        return res.status(400).json({ error: 'Each item needs a menuItemId and a whole-number quantity of at least 1' });
+      if (!item || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_QUANTITY_PER_ITEM) {
+        return res.status(400).json({ error: `Each item needs a menuItemId and a whole-number quantity between 1 and ${MAX_QUANTITY_PER_ITEM}` });
       }
       const dish = menu.find((m) => m.id === item.menuItemId);
       if (!dish) {
@@ -106,7 +140,7 @@ function createApp() {
       id: orderId,
       restaurantId,
       restaurantName: restaurant.name,
-      customerName: customerName || 'Guest',
+      customerName: (customerName && customerName.trim()) || 'Guest',
       items: lines,
       total,
       currency: 'INR',
@@ -128,6 +162,20 @@ function createApp() {
 
   // JSON 404 for anything else under /api.
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+  // JSON 404 for unknown non-API routes too, instead of Express's
+  // default HTML page.
+  app.use((req, res) => res.status(404).json({ error: 'Not found' }));
+
+  // Final error handler: JSON 500 without a stack trace. The error is
+  // logged server-side so a real failure is still visible in the logs.
+  app.use((err, req, res, next) => {
+    console.error(err);
+    if (res.headersSent) {
+      return next(err);
+    }
+    return res.status(500).json({ error: 'Internal server error' });
+  });
 
   return app;
 }
