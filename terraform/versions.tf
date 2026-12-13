@@ -13,7 +13,9 @@ terraform {
 
   # Local state on purpose: this is a learning project. Do NOT point a shared
   # backend at a real S3 bucket unless you create and own that bucket first.
-  # If you later need remote state, add an S3 + DynamoDB backend here.
+  # If you later need remote state, add an S3 backend with the native
+  # lockfile (use_lockfile = true). The old DynamoDB lock table is
+  # deprecated since Terraform 1.11, so do not create one.
 }
 
 provider "aws" {

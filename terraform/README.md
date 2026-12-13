@@ -11,7 +11,7 @@ public and a private subnet.
 | `versions.tf` | Terraform and AWS provider versions, local state |
 | `variables.tf` | All inputs; SSH is a required variable on purpose |
 | `network.tf` | VPC, subnets, Internet Gateway, route tables, security groups |
-| `compute.tf` | EC2 host (Ubuntu 22.04, user data installs the tools) |
+| `compute.tf` | EC2 host (Ubuntu 24.04, IMDSv2 required, encrypted root volume; user data installs the tools) |
 | `iam.tf` | Least-privilege IAM role (CloudWatch Logs + SSM only) |
 | `outputs.tf` | Instance IP, app URL, Jenkins URL, SonarQube URL |
 | `terraform.tfvars.example` | Example values; copy to `terraform.tfvars` |
