@@ -56,7 +56,7 @@ something real to build, test, scan and deploy.
 
 - Restaurant listing with cuisine and area filters
 - Menu browsing with a vegetarian-only filter
-- Order placement with server-side validation and total calculation; JSON request bodies capped at 100kb
+- Order placement with server-side validation and total calculation; JSON request bodies capped at 100kb, orders capped at 20 items and 20 per item, malformed JSON answered with a JSON 400, and hardening headers (`nosniff`, frame denial, no-store on API responses) on every response
 - Order lookup by order ID
 - `/health` endpoint for Docker healthchecks and deploy verification
 - Unit tests covering every endpoint, including error cases
@@ -82,16 +82,16 @@ something real to build, test, scan and deploy.
 
 ```mermaid
 flowchart LR
-    Dev[Developer pushes to GitHub] --> Jenkins[Jenkins CI server on EC2]
-    Jenkins --> Test[Install deps + unit tests]
-    Test --> Sonar[SonarQube analysis + quality gate]
-    Sonar --> TrivyFS[Trivy filesystem scan]
-    TrivyFS --> Build[Docker build]
-    Build --> TrivyImg[Trivy image scan]
-    TrivyImg --> Hub[Push image to DockerHub]
-    Hub --> Deploy[Deploy container on EC2]
-    Deploy --> Health[Health check on :3000/health]
-    Health --> Users[FoodFleet app live]
+    Dev["Developer pushes to GitHub"] --> Jenkins["Jenkins CI server on EC2"]
+    Jenkins --> Test["Install deps + unit tests"]
+    Test --> Sonar["SonarQube analysis + quality gate"]
+    Sonar --> TrivyFS["Trivy filesystem scan"]
+    TrivyFS --> Build["Docker build"]
+    Build --> TrivyImg["Trivy image scan"]
+    TrivyImg --> Hub["Push image to DockerHub"]
+    Hub --> Deploy["Deploy container on EC2"]
+    Deploy --> Health["Health check on :3000/health"]
+    Health --> Users["FoodFleet app live"]
 ```
 
 Infrastructure layout (provisioned by Terraform):
@@ -142,7 +142,7 @@ live. Trivy scans currently report but do not block (`--exit-code 0`); see
 
 To run the app locally:
 
-- Node.js 18 or newer, npm
+- Node.js 22 or newer, npm (Node 22, 24 and 26 are the supported LTS lines; the Docker image and Jenkins use Node 24)
 
 To run the full pipeline:
 
@@ -212,11 +212,11 @@ docker run -d --name foodfleet -p 3000:3000 foodfleet
 curl http://localhost:3000/health
 ```
 
-The image pins Node.js 24.23.0 (the 30 November 2026 LTS release, the
-current 24.x line) in both build stages — see the comment at the top of `Dockerfile`.
-Node.js has scheduled security releases for 9 December 2026 across the
-22.x, 24.x and 26.x lines (highest severity rated HIGH) — re-pin the base
-image once the 24.x patch lands.
+The image pins Node.js 24.24.0 in both build stages — see the comment at
+the top of `Dockerfile`. That is the 9 December 2026 security release for
+the 24.x Maintenance LTS line, fixing the December 2026 CVE batch across
+the 22.x, 24.x and 26.x lines. Node.js 26.15.0 is the Active LTS line;
+move the image to 26.x only after the test suite has been run on it.
 
 ## Configuration
 
@@ -394,7 +394,7 @@ terraform -chdir=terraform validate
 
 | Problem | What to check |
 | --- | --- |
-| `npm test` fails | Run `npm install` first; requires Node.js 18+. |
+| `npm test` fails | Run `npm install` first; requires Node.js 22+. |
 | Jenkins cannot find `node24` / `jdk21` | The tool names in Manage Jenkins → Tools must match the names in `Jenkinsfile` exactly. |
 | SonarQube stage hangs | The SonarQube webhook URL must point at Jenkins (`/sonarqube-webhook/`), and Jenkins must be reachable from SonarQube. |
 | Quality gate fails | Open the SonarQube dashboard, read the failing conditions (coverage, duplications, issues), fix the code, and rebuild. |
