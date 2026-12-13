@@ -39,7 +39,31 @@ pipeline {
         DOCKER_TAG   = "${env.BUILD_NUMBER}"
     }
 
+    options {
+        // One build at a time: two concurrent builds would race on the
+        // same DockerHub tags and the same EC2 deploy target.
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timestamps()
+    }
+
     stages {
+        stage('Validate Parameters') {
+            steps {
+                script {
+                    // Fail in seconds with a clear message instead of
+                    // failing at the Docker push or SSH deploy stage.
+                    if (!params.DOCKERHUB_USER?.trim()) {
+                        error 'DOCKERHUB_USER parameter is empty. Set it on the job before building.'
+                    }
+                    if (!params.EC2_HOST?.trim()) {
+                        error 'EC2_HOST parameter is empty. Set it on the job before building.'
+                    }
+                }
+            }
+        }
+
         stage('Clean Workspace') {
             steps {
                 cleanWs()
@@ -89,7 +113,9 @@ pipeline {
 
         stage('Trivy Filesystem Scan') {
             steps {
-                sh "trivy fs . --exit-code 0 --severity HIGH,CRITICAL -f table -o trivy-fs-report.txt"
+                // Scanners are named explicitly so a Trivy default change
+                // cannot silently drop secret or misconfiguration checks.
+                sh "trivy fs . --scanners vuln,secret,misconfig --exit-code 0 --severity HIGH,CRITICAL -f table -o trivy-fs-report.txt"
                 archiveArtifacts artifacts: 'trivy-fs-report.txt', allowEmptyArchive: true
             }
         }
@@ -103,7 +129,7 @@ pipeline {
 
         stage('Trivy Image Scan') {
             steps {
-                sh "trivy image ${DOCKER_IMAGE}:${DOCKER_TAG} --exit-code 0 --severity HIGH,CRITICAL -f table -o trivy-image-report.txt"
+                sh "trivy image ${DOCKER_IMAGE}:${DOCKER_TAG} --scanners vuln,secret,misconfig --exit-code 0 --severity HIGH,CRITICAL -f table -o trivy-image-report.txt"
                 archiveArtifacts artifacts: 'trivy-image-report.txt', allowEmptyArchive: true
             }
         }
@@ -122,8 +148,11 @@ pipeline {
         stage('Deploy to EC2') {
             steps {
                 sshagent(['ec2-ssh-key']) {
+                    // accept-new trusts the host key on first connect and
+                    // refuses a changed key afterwards. For a long-lived
+                    // host, pin the key in the agent's known_hosts instead.
                     sh """
-                        ssh -o StrictHostKeyChecking=no ${params.EC2_USER}@${params.EC2_HOST} '
+                        ssh -o StrictHostKeyChecking=accept-new ${params.EC2_USER}@${params.EC2_HOST} '
                             docker pull ${DOCKER_IMAGE}:${DOCKER_TAG} &&
                             docker rm -f foodfleet || true &&
                             docker run -d --name foodfleet --restart unless-stopped -p 3000:3000 ${DOCKER_IMAGE}:${DOCKER_TAG}
