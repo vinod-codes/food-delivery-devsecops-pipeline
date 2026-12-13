@@ -1,8 +1,8 @@
 #!/bin/bash
-# FoodFleet — install Jenkins, Java 21, Node.js 24, Docker, Trivy, SonarQube and PostgreSQL on Ubuntu 22.04.
+# FoodFleet — install Jenkins, Java 21, Node.js 24, Docker, Trivy, SonarQube and PostgreSQL on Ubuntu 24.04.
 # Used in two ways:
 #   1. As Terraform user_data for the EC2 host (runs automatically on first boot).
-#   2. Manually on any Ubuntu 22.04 host: sudo bash scripts/install-tools.sh
+#   2. Manually on any Ubuntu 24.04 host: sudo bash scripts/install-tools.sh
 # No credentials are used or stored by this script.
 set -euxo pipefail
 
@@ -17,9 +17,11 @@ curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/
 chmod a+r /etc/apt/keyrings/docker.gpg
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" > /etc/apt/sources.list.d/docker.list
 
-# Jenkins
-curl -fsSL https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key | tee /usr/share/keyrings/jenkins-keyring.asc > /dev/null
-echo "deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" > /etc/apt/sources.list.d/jenkins.list
+# Jenkins. The signing key rotates: jenkins.io-2026.key is current.
+# The old 2023 key no longer signs the packages, so apt update fails
+# with NO_PUBKEY if it is used.
+curl -fsSL https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key | tee /etc/apt/keyrings/jenkins-keyring.asc > /dev/null
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" > /etc/apt/sources.list.d/jenkins.list
 
 # Node.js 24 LTS
 curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
