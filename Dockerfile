@@ -2,17 +2,19 @@
 # FoodFleet — multi-stage Docker build.
 # Stage 1 installs production dependencies only; stage 2 runs the app as a
 # non-root user with a healthcheck. No secrets are baked into the image.
-# Base image is pinned to Node.js 24.23.0: the 30 Nov 2026 LTS release, the
-# current 24.x line (npm 11.21.3). The CVE-2026-106072 fix landed in the
-# 24.22.3 security release (11 Nov 2026) and is included here. Re-pin
-# deliberately on the next Node.js release; do not float back to node:24-alpine.
+# Base image is pinned to Node.js 24.24.0: the 9 Dec 2026 security
+# release for the 24.x Maintenance LTS line (npm 11.21.3), fixing the
+# December 2026 CVE batch (17 issues across the 22.x/24.x/26.x lines).
+# Node.js 26.15.0 is the Active LTS line; move to 26.x only after the
+# test suite has been run on it. Re-pin deliberately on the next Node.js
+# security release; do not float back to node:24-alpine.
 
-FROM node:24.23.0-alpine AS deps
+FROM node:24.24.0-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM node:24.23.0-alpine AS runtime
+FROM node:24.24.0-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 # node:24-alpine already ships a non-root "node" user (uid 1000).
