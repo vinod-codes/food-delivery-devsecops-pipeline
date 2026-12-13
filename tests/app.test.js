@@ -1,5 +1,5 @@
 // FoodFleet API tests. Run with: npm test
-// Uses only Node's built-in test runner and fetch (Node 18+), no test framework.
+// Uses only Node's built-in test runner and fetch (Node 22+), no test framework.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -141,6 +141,59 @@ test('POST /api/orders rejects bad input', async () => {
 test('GET /api/orders/:id returns 404 for unknown order', async () => {
   const { status } = await get('/api/orders/FF-99999');
   assert.equal(status, 404);
+});
+
+test('responses carry hardening headers and no X-Powered-By', async () => {
+  const res = await fetch(`${baseUrl}/health`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res.headers.get('x-powered-by'), null);
+
+  const apiRes = await fetch(`${baseUrl}/api/restaurants`);
+  assert.equal(apiRes.headers.get('cache-control'), 'no-store');
+});
+
+test('POST /api/orders rejects malformed JSON with a JSON 400', async () => {
+  const res = await fetch(`${baseUrl}/api/orders`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{"restaurantId":',
+  });
+  assert.equal(res.status, 400);
+  const body = await res.json();
+  assert.equal(body.error, 'Request body is not valid JSON');
+});
+
+test('POST /api/orders enforces order-size caps', async () => {
+  const tooManyOfOneItem = await post('/api/orders', {
+    restaurantId: 'r1',
+    items: [{ menuItemId: 'm1', quantity: 21 }],
+  });
+  assert.equal(tooManyOfOneItem.status, 400);
+
+  const tooManyItems = await post('/api/orders', {
+    restaurantId: 'r1',
+    items: Array.from({ length: 21 }, () => ({ menuItemId: 'm1', quantity: 1 })),
+  });
+  assert.equal(tooManyItems.status, 400);
+
+  const badName = await post('/api/orders', {
+    restaurantId: 'r1',
+    customerName: 123,
+    items: [{ menuItemId: 'm1', quantity: 1 }],
+  });
+  assert.equal(badName.status, 400);
+});
+
+test('unknown routes return a JSON 404', async () => {
+  const api = await get('/api/nope');
+  assert.equal(api.status, 404);
+  assert.equal(api.body.error, 'Not found');
+
+  const page = await get('/nope');
+  assert.equal(page.status, 404);
+  assert.equal(page.body.error, 'Not found');
 });
 
 test('POST /api/orders rejects an oversized JSON body', async () => {
