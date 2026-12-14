@@ -100,11 +100,24 @@ test('POST /api/orders creates an order with the correct total', async () => {
   assert.equal(body.total, 229 * 2 + 59);
   assert.equal(body.status, 'confirmed');
   assert.equal(body.restaurantName, 'Bengaluru Biryani House');
-  assert.match(body.id, /^FF-/);
+  // Order IDs are unguessable (FF- + 12 random base-36 characters),
+  // never sequential like the old FF-1000, FF-1001, ... scheme.
+  assert.match(body.id, /^FF-[0-9A-Z]{12}$/);
 
   const fetched = await get(`/api/orders/${body.id}`);
   assert.equal(fetched.status, 200);
   assert.equal(fetched.body.total, body.total);
+  // The public lookup must not expose who placed the order.
+  assert.equal('customerName' in fetched.body, false);
+
+  // A second order gets a different, non-sequential ID.
+  const second = await post('/api/orders', {
+    restaurantId: 'r2',
+    items: [{ menuItemId: 'm5', quantity: 1 }],
+  });
+  assert.equal(second.status, 201);
+  assert.match(second.body.id, /^FF-[0-9A-Z]{12}$/);
+  assert.notEqual(second.body.id, body.id);
 });
 
 test('POST /api/orders rejects bad input', async () => {
