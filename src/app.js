@@ -3,10 +3,38 @@
 // pipeline testing. Nothing here talks to any real payment or delivery system.
 
 const express = require('express');
+const { randomBytes } = require('node:crypto');
 const { restaurants, menus } = require('./data');
 
 const orders = new Map();
-let nextOrderNumber = 1000;
+
+// Order IDs are unguessable, not sequential: with sequential IDs
+// (FF-1000, FF-1001, ...) anyone could enumerate every order through
+// the unauthenticated lookup below. Each ID carries 12 base-36
+// characters drawn from crypto random bytes (~62 bits), so guessing a
+// valid ID is not practical. The lookup response also omits
+// customerName, so even a shared order link never exposes who ordered.
+const ORDER_ID_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function newOrderId() {
+  let id;
+  do {
+    const bytes = randomBytes(12);
+    let suffix = '';
+    for (const byte of bytes) {
+      suffix += ORDER_ID_ALPHABET[byte % ORDER_ID_ALPHABET.length];
+    }
+    id = `FF-${suffix}`;
+  } while (orders.has(id));
+  return id;
+}
+
+// The shape returned by the public order lookup: everything the
+// customer needs to track the order, without the customer's name.
+function publicOrder(order) {
+  const { customerName, ...rest } = order;
+  return rest;
+}
 
 // Orders live in memory, so the store must be bounded: without a cap a
 // long-running container would grow the Map until it runs out of
@@ -134,6 +162,9 @@ function createApp() {
       return res.status(400).json({ error: 'Unknown restaurantId' });
     }
     const menu = menus[restaurantId];
+    if (!menu) {
+      return res.status(400).json({ error: 'Unknown restaurantId' });
+    }
     const lines = [];
     for (const item of items) {
       if (!item || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_QUANTITY_PER_ITEM) {
@@ -160,7 +191,7 @@ function createApp() {
     }
 
     const total = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-    const orderId = `FF-${nextOrderNumber++}`;
+    const orderId = newOrderId();
     const order = {
       id: orderId,
       restaurantId,
@@ -180,12 +211,15 @@ function createApp() {
     res.status(201).json(order);
   });
 
+  // Order lookup by unguessable ID. The response omits customerName:
+  // the ID is the only credential this demo has, so a shared order
+  // link must not reveal who placed the order.
   app.get('/api/orders/:id', (req, res) => {
     const order = orders.get(req.params.id);
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });
     }
-    res.json(order);
+    res.json(publicOrder(order));
   });
 
   // JSON 404 for anything else under /api.
