@@ -3,7 +3,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createApp } = require('../src/app');
+const { createApp, orders, MAX_STORED_ORDERS } = require('../src/app');
 
 let server;
 let baseUrl;
@@ -148,6 +148,7 @@ test('responses carry hardening headers and no X-Powered-By', async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res.headers.get('content-security-policy'), "default-src 'none'; frame-ancestors 'none'");
   assert.equal(res.headers.get('x-powered-by'), null);
 
   const apiRes = await fetch(`${baseUrl}/api/restaurants`);
@@ -212,4 +213,57 @@ test('POST /api/orders rejects an oversized JSON body', async () => {
   assert.equal(res.status, 413);
   const body = await res.json();
   assert.equal(body.error, 'Request body too large (limit 100kb)');
+});
+
+test('POST /api/orders merges a dish listed twice into one line', async () => {
+  const { status, body } = await post('/api/orders', {
+    restaurantId: 'r2',
+    items: [
+      { menuItemId: 'm5', quantity: 2 },
+      { menuItemId: 'm5', quantity: 3 },
+    ],
+  });
+  assert.equal(status, 201);
+  assert.equal(body.items.length, 1);
+  assert.equal(body.items[0].quantity, 5);
+  assert.equal(body.total, 229 * 5);
+
+  // Splitting a dish across lines must not dodge the per-item cap:
+  // 15 + 15 of the same dish is 30, over the cap of 20.
+  const overCap = await post('/api/orders', {
+    restaurantId: 'r2',
+    items: [
+      { menuItemId: 'm5', quantity: 15 },
+      { menuItemId: 'm5', quantity: 15 },
+    ],
+  });
+  assert.equal(overCap.status, 400);
+});
+
+test('the in-memory order store evicts the oldest order past its cap', async () => {
+  // Pre-fill the shared store to the cap with placeholder orders, then
+  // place one real order: the store must stay at the cap and the
+  // oldest placeholder must be the one evicted.
+  const placeholders = [];
+  while (orders.size < MAX_STORED_ORDERS) {
+    const id = `FF-TEST-${orders.size}`;
+    orders.set(id, { id });
+    placeholders.push(id);
+  }
+  const oldest = orders.keys().next().value;
+
+  const { status, body } = await post('/api/orders', {
+    restaurantId: 'r1',
+    items: [{ menuItemId: 'm1', quantity: 1 }],
+  });
+  assert.equal(status, 201);
+  assert.equal(orders.size, MAX_STORED_ORDERS);
+  assert.equal(orders.has(oldest), false);
+  assert.equal(orders.has(body.id), true);
+
+  // Leave the shared store as the other tests found it.
+  for (const id of placeholders) {
+    orders.delete(id);
+  }
+  orders.delete(body.id);
 });
