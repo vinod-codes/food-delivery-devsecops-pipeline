@@ -8,6 +8,13 @@ const { restaurants, menus } = require('./data');
 const orders = new Map();
 let nextOrderNumber = 1000;
 
+// Orders live in memory, so the store must be bounded: without a cap a
+// long-running container would grow the Map until it runs out of
+// memory. Beyond the cap the oldest order is evicted (Map keeps
+// insertion order), which is the right trade-off for a demo store —
+// recent orders stay retrievable, ancient ones fall off.
+const MAX_STORED_ORDERS = 1000;
+
 function createApp() {
   const app = express();
   // Do not advertise the framework version in response headers.
@@ -20,6 +27,11 @@ function createApp() {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');
+    // The only HTML this service serves is the static landing page,
+    // which loads no scripts, styles or images. A default-src 'none'
+    // policy therefore breaks nothing and stops the page (or any
+    // injected markup) from pulling in outside resources.
+    res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
     if (req.path.startsWith('/api')) {
       res.setHeader('Cache-Control', 'no-store');
     }
@@ -131,7 +143,20 @@ function createApp() {
       if (!dish) {
         return res.status(400).json({ error: `Unknown menuItemId: ${item.menuItemId}` });
       }
-      lines.push({ menuItemId: dish.id, name: dish.name, price: dish.price, quantity: item.quantity, lineTotal: dish.price * item.quantity });
+      // Merge a dish listed twice into one line instead of billing it
+      // as two separate lines. The per-item cap applies to the merged
+      // quantity too, so splitting a dish across lines cannot be used
+      // to order more than the cap allows.
+      const existing = lines.find((line) => line.menuItemId === dish.id);
+      if (existing) {
+        existing.quantity += item.quantity;
+        if (existing.quantity > MAX_QUANTITY_PER_ITEM) {
+          return res.status(400).json({ error: `Each item needs a menuItemId and a whole-number quantity between 1 and ${MAX_QUANTITY_PER_ITEM}` });
+        }
+        existing.lineTotal = existing.price * existing.quantity;
+      } else {
+        lines.push({ menuItemId: dish.id, name: dish.name, price: dish.price, quantity: item.quantity, lineTotal: dish.price * item.quantity });
+      }
     }
 
     const total = lines.reduce((sum, line) => sum + line.lineTotal, 0);
@@ -149,6 +174,9 @@ function createApp() {
       createdAt: new Date().toISOString(),
     };
     orders.set(orderId, order);
+    while (orders.size > MAX_STORED_ORDERS) {
+      orders.delete(orders.keys().next().value);
+    }
     res.status(201).json(order);
   });
 
@@ -180,4 +208,4 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp, orders };
+module.exports = { createApp, orders, MAX_STORED_ORDERS };
