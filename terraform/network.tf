@@ -73,8 +73,9 @@ resource "aws_route_table_association" "private" {
 }
 
 # Security group for the Jenkins + app host.
-# SSH is restricted to allowed_ssh_cidr (your IP). The web UIs are open to
-# allowed_ui_cidr; restrict that variable to your IP outside of a demo.
+# SSH is restricted to allowed_ssh_cidr (your IP). The web UIs are open only
+# to allowed_ui_cidr (your office/VPN CIDR; 0.0.0.0/0 is rejected by
+# validation in variables.tf, since Jenkins/SonarQube are admin UIs).
 resource "aws_security_group" "host" {
   name        = "${var.project_name}-host-sg"
   description = "FoodFleet Jenkins and app host"

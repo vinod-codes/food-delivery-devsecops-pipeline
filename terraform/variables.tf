@@ -57,7 +57,11 @@ variable "allowed_ssh_cidr" {
 }
 
 variable "allowed_ui_cidr" {
-  description = "CIDR allowed to reach Jenkins (8080), SonarQube (9000) and the app (3000). Default is open to the internet for a demo; restrict this to your IP in real use."
+  description = "CIDR allowed to reach Jenkins (8080), SonarQube (9000) and the app (3000). REQUIRED: set this to your office/VPN CIDR, e.g. 203.0.113.10/32 — never 0.0.0.0/0 for admin UIs."
   type        = string
-  default     = "0.0.0.0/0"
+
+  validation {
+    condition     = var.allowed_ui_cidr != "0.0.0.0/0" && var.allowed_ui_cidr != "::/0"
+    error_message = "allowed_ui_cidr must not be 0.0.0.0/0 or ::/0: Jenkins and SonarQube are admin UIs and must never be open to the whole internet. Use your office/VPN CIDR, e.g. 203.0.113.10/32."
+  }
 }

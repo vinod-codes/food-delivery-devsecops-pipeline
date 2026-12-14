@@ -10,8 +10,9 @@ aws_region = "ap-south-1"
 allowed_ssh_cidr = "203.0.113.10/32"
 
 # Who may reach Jenkins (8080), SonarQube (9000) and the app (3000).
-# 0.0.0.0/0 = anyone (demo only). For real use, set this to your IP too.
-allowed_ui_cidr = "0.0.0.0/0"
+# REQUIRED: replace with your office/VPN CIDR — never 0.0.0.0/0 for admin UIs
+# (Terraform rejects 0.0.0.0/0 for this variable).
+allowed_ui_cidr = "203.0.113.10/32"
 
 # Optional: name of an existing EC2 key pair. Leave empty to use SSM only.
 key_name = ""
