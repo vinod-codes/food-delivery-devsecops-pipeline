@@ -136,7 +136,7 @@ Every push to the `main` branch runs the pipeline in this order:
 Security is a gate, not an afterthought: a failing test, a failing quality
 gate, or a failed health check stops the pipeline before the new version goes
 live. Trivy scans currently report but do not block (`--exit-code 0`); see
-[Security scanning](#security-scanning) for how to make them blocking.
+[Security scanning](#security-scanning-explanation) for how to make them blocking.
 
 ## Prerequisites
 
@@ -239,7 +239,7 @@ The important ones:
 | Variable | Notes |
 | --- | --- |
 | `allowed_ssh_cidr` | **Required.** Your public IP in CIDR form, e.g. `203.0.113.10/32`. SSH is open only to this address. |
-| `allowed_ui_cidr` | Who can reach Jenkins (8080), SonarQube (9000) and the app (3000). Defaults to `0.0.0.0/0` for a demo; restrict it to your IP for real use. |
+| `allowed_ui_cidr` | Who can reach Jenkins (8080), SonarQube (9000) and the app (3000). Required — set it to your office/VPN CIDR; `0.0.0.0/0` is rejected because Jenkins and SonarQube are admin UIs. |
 | `instance_type` | Default `t3.large`. Jenkins + SonarQube + Docker need at least 8 GB RAM; do not go smaller. |
 | `key_name` | Name of an existing EC2 key pair. Leave empty to use SSM Session Manager only. |
 
@@ -337,13 +337,13 @@ Other security choices in this project:
 
 ## Screenshots
 
-Real output from running the project locally on 8 December 2026 (tests
-and app; the Terraform screenshot was rendered on 4 December and
+Real output from running the project locally (tests and app re-run on
+14 December 2026; the Terraform screenshot was rendered on 4 December and
 re-verified with identical output on 8 December). These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
-### Unit tests — 10/10 passing
+### Unit tests — 16/16 passing
 
 ![npm test output](docs/screenshots/01-npm-test.svg)
 

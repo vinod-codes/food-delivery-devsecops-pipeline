@@ -8,3 +8,9 @@ coverage/
 crash.log
 trivy-fs-report.txt
 trivy-image-report.txt
+
+# Secrets / environment (never commit real credentials)
+.env.*
+!.env.example
+*.pem
+*.key
