@@ -10,7 +10,7 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
-[![Tests](https://img.shields.io/badge/Tests-10%2F10%20passing-brightgreen)](tests/app.test.js)
+[![Tests](https://img.shields.io/badge/Tests-16%2F16%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
@@ -56,7 +56,7 @@ something real to build, test, scan and deploy.
 
 - Restaurant listing with cuisine and area filters
 - Menu browsing with a vegetarian-only filter
-- Order placement with server-side validation and total calculation; JSON request bodies capped at 100kb, orders capped at 20 items and 20 per item, malformed JSON answered with a JSON 400, and hardening headers (`nosniff`, frame denial, no-store on API responses) on every response
+- Order placement with server-side validation and total calculation; JSON request bodies capped at 100kb, orders capped at 20 items and 20 per item (a dish listed twice is merged into one line, and the cap applies to the merged quantity), malformed JSON answered with a JSON 400, and hardening headers (`nosniff`, frame denial, a `default-src 'none'` Content-Security-Policy, no-store on API responses) on every response. The in-memory order store is capped at 1,000 orders, evicting the oldest first, so a long-running container cannot grow it without bound
 - Order lookup by order ID
 - `/health` endpoint for Docker healthchecks and deploy verification
 - Unit tests covering every endpoint, including error cases
