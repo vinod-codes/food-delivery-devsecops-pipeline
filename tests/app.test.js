@@ -280,3 +280,52 @@ test('the in-memory order store evicts the oldest order past its cap', async () 
   }
   orders.delete(body.id);
 });
+
+test('known paths reject wrong methods with 405 and an Allow header', async () => {
+  const postRestaurants = await fetch(`${baseUrl}/api/restaurants`, { method: 'POST' });
+  assert.equal(postRestaurants.status, 405);
+  assert.equal(postRestaurants.headers.get('allow'), 'GET');
+  assert.deepEqual(await postRestaurants.json(), { error: 'Method not allowed' });
+
+  // The order collection accepts POST only: there is no list endpoint,
+  // so GET must not fall through to a misleading 404 either.
+  const getOrders = await fetch(`${baseUrl}/api/orders`);
+  assert.equal(getOrders.status, 405);
+  assert.equal(getOrders.headers.get('allow'), 'POST');
+
+  const deleteOrder = await fetch(`${baseUrl}/api/orders/FF-EXAMPLE`, { method: 'DELETE' });
+  assert.equal(deleteOrder.status, 405);
+  assert.equal(deleteOrder.headers.get('allow'), 'GET');
+});
+
+test('order placement is rate limited per IP with 429 and Retry-After', async () => {
+  // A separate app instance with a tiny limit, so the shared suite
+  // server (30/minute) is not affected by the attempts below.
+  const limitedApp = createApp({ orderRateLimit: { max: 3, windowMs: 60_000 } });
+  const limitedServer = await new Promise((resolve) => {
+    const s = limitedApp.listen(0, () => resolve(s));
+  });
+  try {
+    const url = `http://127.0.0.1:${limitedServer.address().port}/api/orders`;
+    const payload = JSON.stringify({
+      restaurantId: 'r1',
+      items: [{ menuItemId: 'm1', quantity: 1 }],
+    });
+    const send = () => fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+    });
+    for (let i = 0; i < 3; i += 1) {
+      const res = await send();
+      assert.equal(res.status, 201);
+      await res.json();
+    }
+    const blocked = await send();
+    assert.equal(blocked.status, 429);
+    assert.ok(Number(blocked.headers.get('retry-after')) >= 1);
+    assert.match((await blocked.json()).error, /Too many orders/);
+  } finally {
+    limitedServer.close();
+  }
+});
