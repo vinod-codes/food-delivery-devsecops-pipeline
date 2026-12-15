@@ -111,6 +111,11 @@ pipeline {
             }
         }
 
+        // The filesystem scan is report-only (the dependency tree is
+        // small and pinned; findings are reviewed from the archived
+        // report). The image scan below is the enforcement gate: it
+        // fails the build on fixable HIGH/CRITICAL findings so a
+        // vulnerable image is never pushed.
         stage('Trivy Filesystem Scan') {
             steps {
                 // Scanners are named explicitly so a Trivy default change
@@ -129,8 +134,24 @@ pipeline {
 
         stage('Trivy Image Scan') {
             steps {
-                sh "trivy image ${DOCKER_IMAGE}:${DOCKER_TAG} --scanners vuln,secret,misconfig --exit-code 0 --severity HIGH,CRITICAL -f table -o trivy-image-report.txt"
-                archiveArtifacts artifacts: 'trivy-image-report.txt', allowEmptyArchive: true
+                // Gate: fail on fixable HIGH/CRITICAL findings.
+                // --ignore-unfixed keeps the build green when a CVE
+                // has no patched version yet (nothing actionable to
+                // do but wait), while anything with a fix available
+                // blocks the push until the base image or dependency
+                // is updated. The report is archived either way.
+                script {
+                    // Capture the exit code instead of letting sh fail
+                    // the stage immediately, so the report is archived
+                    // before the gate verdict is applied.
+                    def trivyStatus = sh(
+                        script: "trivy image ${DOCKER_IMAGE}:${DOCKER_TAG} --scanners vuln,secret,misconfig --exit-code 1 --ignore-unfixed --severity HIGH,CRITICAL -f table -o trivy-image-report.txt",
+                        returnStatus: true)
+                    archiveArtifacts artifacts: 'trivy-image-report.txt', allowEmptyArchive: true
+                    if (trivyStatus != 0) {
+                        error 'Trivy image scan found fixable HIGH/CRITICAL issues; see trivy-image-report.txt'
+                    }
+                }
             }
         }
 
