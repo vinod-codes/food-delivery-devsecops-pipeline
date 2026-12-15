@@ -43,7 +43,17 @@ function publicOrder(order) {
 // recent orders stay retrievable, ancient ones fall off.
 const MAX_STORED_ORDERS = 1000;
 
-function createApp() {
+// Order placement is the one write endpoint and it is unauthenticated,
+// so it gets a per-IP rate limit: without one, a single caller could
+// fill the bounded order store in seconds and evict every real order.
+// 30 orders a minute from one address is far above anything a human
+// placing demo orders needs. The window map is pruned as entries
+// expire, so it cannot grow without bound either. req.ip is the
+// socket address here (trust proxy stays off), so a caller cannot
+// dodge the limit by forging X-Forwarded-For.
+const ORDER_RATE_LIMIT = { max: 30, windowMs: 60_000 };
+
+function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
   const app = express();
   // Do not advertise the framework version in response headers.
   app.disable('x-powered-by');
@@ -144,7 +154,39 @@ function createApp() {
   const MAX_QUANTITY_PER_ITEM = 20;
   const MAX_CUSTOMER_NAME_LENGTH = 100;
 
-  app.post('/api/orders', (req, res) => {
+  // Fixed-window per-IP limiter for order placement (see
+  // ORDER_RATE_LIMIT above). Counts attempts, not just successes:
+  // hammering the endpoint with invalid orders is still abuse.
+  const orderAttempts = new Map();
+  function orderRateLimiter(req, res, next) {
+    const now = Date.now();
+    const key = req.ip || 'unknown';
+    let entry = orderAttempts.get(key);
+    if (!entry || now - entry.windowStart >= orderRateLimit.windowMs) {
+      entry = { windowStart: now, count: 0 };
+      orderAttempts.set(key, entry);
+    }
+    entry.count += 1;
+    if (entry.count > orderRateLimit.max) {
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil((entry.windowStart + orderRateLimit.windowMs - now) / 1000),
+      );
+      res.setHeader('Retry-After', String(retryAfterSeconds));
+      return res.status(429).json({ error: 'Too many orders from this address, please retry later' });
+    }
+    // Opportunistic prune so one-off addresses do not accumulate.
+    if (orderAttempts.size > 1000) {
+      for (const [k, v] of orderAttempts) {
+        if (now - v.windowStart >= orderRateLimit.windowMs) {
+          orderAttempts.delete(k);
+        }
+      }
+    }
+    return next();
+  }
+
+  app.post('/api/orders', orderRateLimiter, (req, res) => {
     const { restaurantId, items, customerName } = req.body || {};
 
     if (!restaurantId || !Array.isArray(items) || items.length === 0) {
@@ -221,6 +263,23 @@ function createApp() {
     }
     res.json(publicOrder(order));
   });
+
+  // Known paths hit with the wrong method get a 405 with an Allow
+  // header instead of a misleading 404: the resource exists, the
+  // method is the problem. GET /api/orders is deliberately not a
+  // list endpoint (it would expose every order), so POST is the
+  // only method the collection accepts.
+  const methodNotAllowed = (allowed) => (req, res) => {
+    res.setHeader('Allow', allowed);
+    return res.status(405).json({ error: 'Method not allowed' });
+  };
+  app.all('/', methodNotAllowed('GET'));
+  app.all('/health', methodNotAllowed('GET'));
+  app.all('/api/restaurants', methodNotAllowed('GET'));
+  app.all('/api/restaurants/:id', methodNotAllowed('GET'));
+  app.all('/api/restaurants/:id/menu', methodNotAllowed('GET'));
+  app.all('/api/orders', methodNotAllowed('POST'));
+  app.all('/api/orders/:id', methodNotAllowed('GET'));
 
   // JSON 404 for anything else under /api.
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
