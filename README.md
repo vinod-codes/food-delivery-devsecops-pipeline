@@ -10,7 +10,7 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
-[![Tests](https://img.shields.io/badge/Tests-16%2F16%20passing-brightgreen)](tests/app.test.js)
+[![Tests](https://img.shields.io/badge/Tests-18%2F18%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
@@ -56,7 +56,7 @@ something real to build, test, scan and deploy.
 
 - Restaurant listing with cuisine and area filters
 - Menu browsing with a vegetarian-only filter
-- Order placement with server-side validation and total calculation; JSON request bodies capped at 100kb, orders capped at 20 items and 20 per item (a dish listed twice is merged into one line, and the cap applies to the merged quantity), malformed JSON answered with a JSON 400, and hardening headers (`nosniff`, frame denial, a `default-src 'none'` Content-Security-Policy, no-store on API responses) on every response. The in-memory order store is capped at 1,000 orders, evicting the oldest first, so a long-running container cannot grow it without bound
+- Order placement with server-side validation and total calculation; JSON request bodies capped at 100kb, orders capped at 20 items and 20 per item (a dish listed twice is merged into one line, and the cap applies to the merged quantity), malformed JSON answered with a JSON 400, and hardening headers (`nosniff`, frame denial, a `default-src 'none'` Content-Security-Policy, no-store on API responses) on every response. Order placement is rate limited per IP address (30 orders/minute, then 429 with `Retry-After`), and known paths hit with the wrong method return 405 with an `Allow` header instead of a misleading 404. The in-memory order store is capped at 1,000 orders, evicting the oldest first, so a long-running container cannot grow it without bound
 - Order lookup by order ID
 - `/health` endpoint for Docker healthchecks and deploy verification
 - Unit tests covering every endpoint, including error cases
@@ -135,8 +135,9 @@ Every push to the `main` branch runs the pipeline in this order:
 
 Security is a gate, not an afterthought: a failing test, a failing quality
 gate, or a failed health check stops the pipeline before the new version goes
-live. Trivy scans currently report but do not block (`--exit-code 0`); see
-[Security scanning](#security-scanning-explanation) for how to make them blocking.
+live. The Trivy image scan is also a gate: fixable HIGH/CRITICAL findings
+fail the build before the push (see
+[Security scanning](#security-scanning-explanation)).
 
 ## Prerequisites
 
@@ -290,10 +291,14 @@ repository):
   image.
 
 Both scans report HIGH and CRITICAL findings and save the reports as build
-artifacts (`trivy-fs-report.txt`, `trivy-image-report.txt`). They currently
-use `--exit-code 0`, which means findings are reported but do not fail the
-build. To make a scan blocking, change it to `--exit-code 1` — then any HIGH
-or CRITICAL finding stops the pipeline. Do that once you have a clean baseline.
+artifacts (`trivy-fs-report.txt`, `trivy-image-report.txt`). The filesystem
+scan is report-only (`--exit-code 0`): the dependency tree is small and
+pinned, and findings are reviewed from the archived report. The image scan
+is the enforcement gate (`--exit-code 1 --ignore-unfixed`): a HIGH or
+CRITICAL finding with a fix available fails the build and the image is
+never pushed, while CVEs with no patch yet do not block forever. The report
+is archived before the gate verdict is applied, so a blocked build still
+shows exactly what to fix.
 
 If a finding is a false positive or a risk you have read and accepted, add
 the CVE to `.trivyignore` with a comment explaining why. Never add a CVE
@@ -337,13 +342,12 @@ Other security choices in this project:
 
 ## Screenshots
 
-Real output from running the project locally (tests and app re-run on
-14 December 2026; the Terraform screenshot was rendered on 4 December and
-re-verified with identical output on 8 December). These are
+Real output from running the project locally (tests, app and Terraform
+re-run on 15 December 2026). These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
-### Unit tests — 16/16 passing
+### Unit tests — 18/18 passing
 
 ![npm test output](docs/screenshots/01-npm-test.svg)
 
@@ -381,6 +385,9 @@ The test suite (`tests/app.test.js`, run with `node --test tests/app.test.js`)
 - Rejection of bad orders: empty items, unknown restaurant, unknown menu
   item, quantity below 1
 - Oversized JSON bodies are rejected with a 413 JSON error
+- Wrong-method requests to known paths return 405 with an `Allow` header
+- Order placement is rate limited per IP (429 with `Retry-After` past
+  30 orders/minute)
 
 Also run before every push:
 
