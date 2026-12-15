@@ -10,6 +10,18 @@ resource "aws_vpc" "main" {
   }
 }
 
+# Lock down the VPC default security group (no rules): nothing in
+# this stack uses it, and an instance launched without an explicit
+# group should get no network access instead of the default group's
+# permissive member-to-member rules.
+resource "aws_default_security_group" "default" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "${var.project_name}-default-sg-locked-down"
+  }
+}
+
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
 
@@ -113,11 +125,47 @@ resource "aws_security_group" "host" {
     cidr_blocks = [var.allowed_ui_cidr]
   }
 
+  # Egress is limited to what the host actually uses: package
+  # installs and image pulls (80/443), DNS (53) and NTP (123). The
+  # previous all-protocol rule let a compromised host reach anything
+  # on the internet.
   egress {
-    description = "All outbound (package installs, DockerHub, SonarQube updates)"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "HTTP for package installs"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "HTTPS for package installs, DockerHub and updates"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "DNS (UDP)"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "udp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "DNS (TCP fallback for large responses)"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "NTP time sync"
+    from_port   = 123
+    to_port     = 123
+    protocol    = "udp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
