@@ -12,7 +12,11 @@
 FROM node:24.24.0-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+# --ignore-scripts: the Express dependency tree needs no install
+# scripts, so none are allowed to run. That removes a whole class of
+# supply-chain attacks (a compromised dependency executing code at
+# install time) from the image build.
+RUN npm ci --omit=dev --ignore-scripts
 
 FROM node:24.24.0-alpine AS runtime
 ENV NODE_ENV=production
