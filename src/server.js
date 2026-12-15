@@ -25,6 +25,15 @@ const server = app.listen(PORT, () => {
   console.log(`FoodFleet listening on port ${PORT}`);
 });
 
+// Bound how long a connection may take to send headers and a full
+// request. Node's defaults (60s headers, 300s request) let a slow
+// caller hold sockets open far longer than any real API call needs;
+// these values keep slow-loris style abuse from tying up the server
+// while staying generous for slow networks.
+server.headersTimeout = 10_000;
+server.requestTimeout = 30_000;
+server.keepAliveTimeout = 5_000;
+
 // Graceful shutdown: stop accepting connections, let in-flight requests
 // finish, and force-exit after 10s so a stuck connection cannot hang
 // the container stop forever. Docker sends SIGTERM; Ctrl+C sends SIGINT.
