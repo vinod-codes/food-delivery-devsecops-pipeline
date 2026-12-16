@@ -10,7 +10,7 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
-[![Tests](https://img.shields.io/badge/Tests-18%2F18%20passing-brightgreen)](tests/app.test.js)
+[![Tests](https://img.shields.io/badge/Tests-19%2F19%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
@@ -381,7 +381,8 @@ The test suite (`tests/app.test.js`, run with `node --test tests/app.test.js`)
 - Single restaurant lookup (including 404)
 - Menu listing and the vegetarian filter
 - Order creation with correct total calculation
-- Order lookup by ID (including 404)
+- Order lookup by ID (including 404, and lower-case IDs typed from a
+  receipt still finding the order)
 - Rejection of bad orders: empty items, unknown restaurant, unknown menu
   item, quantity below 1
 - Oversized JSON bodies are rejected with a 413 JSON error
