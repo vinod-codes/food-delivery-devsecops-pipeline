@@ -156,6 +156,20 @@ test('GET /api/orders/:id returns 404 for unknown order', async () => {
   assert.equal(status, 404);
 });
 
+test('GET /api/orders/:id accepts a lower-case order ID', async () => {
+  const created = await post('/api/orders', {
+    restaurantId: 'r1',
+    items: [{ menuItemId: 'm1', quantity: 1 }],
+    customerName: 'Case Tester',
+  });
+  assert.equal(created.status, 201);
+  const lower = await get(`/api/orders/${created.body.id.toLowerCase()}`);
+  assert.equal(lower.status, 200);
+  assert.equal(lower.body.id, created.body.id);
+  // The public lookup still never exposes the customer's name.
+  assert.equal(lower.body.customerName, undefined);
+});
+
 test('responses carry hardening headers and no X-Powered-By', async () => {
   const res = await fetch(`${baseUrl}/health`);
   assert.equal(res.status, 200);
