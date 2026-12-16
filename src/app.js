@@ -257,7 +257,11 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
   // the ID is the only credential this demo has, so a shared order
   // link must not reveal who placed the order.
   app.get('/api/orders/:id', (req, res) => {
-    const order = orders.get(req.params.id);
+    // Order IDs are issued in upper case, but a customer retyping one
+    // from a receipt may well use lower case — accept either instead
+    // of answering 404 for an order that exists. The ID alphabet has
+    // no case-distinct characters, so this cannot match a wrong order.
+    const order = orders.get(String(req.params.id).trim().toUpperCase());
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });
     }
