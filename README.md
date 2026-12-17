@@ -347,9 +347,13 @@ re-run on 15 December 2026). These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
-### Unit tests — 18/18 passing
+### Unit tests — 18/18 passing in this 15 Dec capture
 
 ![npm test output](docs/screenshots/01-npm-test.svg)
+
+The suite has since grown to 19 tests (a lower-case order-ID lookup test
+was added on 16 December 2026); the capture above is the 15 December run,
+kept as-is until the screenshots are refreshed from a new local run.
 
 ### App running locally — health check and order flow
 
