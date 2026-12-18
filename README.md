@@ -173,6 +173,8 @@ To run the full pipeline:
 │   ├── compute.tf        # EC2 host + user data
 │   ├── iam.tf            # Least-privilege IAM role (logs + SSM only)
 │   ├── outputs.tf        # Instance IP, app/Jenkins/SonarQube URLs
+│   ├── README.md         # Terraform module notes
+│   ├── .terraform.lock.hcl
 │   └── terraform.tfvars.example
 ├── docs/
 │   └── screenshots/    # SVG transcripts of real local runs (tests, app, terraform)
@@ -184,7 +186,10 @@ To run the full pipeline:
 ├── Jenkinsfile           # Declarative pipeline (see workflow above)
 ├── sonar-project.properties
 ├── .trivyignore          # Empty by design; add CVEs only with a reason
+├── .gitignore
 ├── package.json
+├── package-lock.json
+├── LICENSE
 └── README.md
 ```
 
@@ -388,7 +393,15 @@ The test suite (`tests/app.test.js`, run with `node --test tests/app.test.js`)
 - Order lookup by ID (including 404, and lower-case IDs typed from a
   receipt still finding the order)
 - Rejection of bad orders: empty items, unknown restaurant, unknown menu
-  item, quantity below 1
+  item, quantity below 1 (including fractional quantities)
+- A dish listed twice is merged into one line, and the per-item cap
+  applies to the merged quantity; order-size caps (20 items, 20 per item)
+  are enforced
+- Hardening headers on every response (`nosniff`, frame denial, CSP,
+  no-store on API responses, no `X-Powered-By`)
+- Malformed JSON is answered with a JSON 400; unknown routes with a
+  JSON 404
+- The in-memory order store evicts the oldest order past its 1,000 cap
 - Oversized JSON bodies are rejected with a 413 JSON error
 - Wrong-method requests to known paths return 405 with an `Allow` header
 - Order placement is rate limited per IP (429 with `Retry-After` past
