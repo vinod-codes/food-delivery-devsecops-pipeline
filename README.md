@@ -10,7 +10,7 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
-[![Tests](https://img.shields.io/badge/Tests-19%2F19%20passing-brightgreen)](tests/app.test.js)
+[![Tests](https://img.shields.io/badge/Tests-20%2F20%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
@@ -348,17 +348,17 @@ Other security choices in this project:
 ## Screenshots
 
 Real output from running the project locally (tests, app and Terraform
-re-run on 15 December 2026). These are
+re-run on 19 December 2026). These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
-### Unit tests — 18/18 passing in this 15 Dec capture
+### Unit tests — 20/20 passing (19 Dec 2026)
 
 ![npm test output](docs/screenshots/01-npm-test.svg)
 
-The suite has since grown to 19 tests (a lower-case order-ID lookup test
-was added on 16 December 2026); the capture above is the 15 December run,
-kept as-is until the screenshots are refreshed from a new local run.
+The 19 December 2026 run covers all 20 tests, including the lower-case
+order-ID lookup (16 December) and filter values with stray spaces/case
+(19 December).
 
 ### App running locally — health check and order flow
 
@@ -386,7 +386,8 @@ npm test
 The test suite (`tests/app.test.js`, run with `node --test tests/app.test.js`)
 
 - `/health` returns `ok`
-- Restaurant listing and cuisine/area filters
+- Restaurant listing and cuisine/area filters (stray spaces and case in
+  filter values are ignored)
 - Single restaurant lookup (including 404)
 - Menu listing and the vegetarian filter
 - Order creation with correct total calculation
