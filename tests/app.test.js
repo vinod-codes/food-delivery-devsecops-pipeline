@@ -343,3 +343,13 @@ test('order placement is rate limited per IP with 429 and Retry-After', async ()
     limitedServer.close();
   }
 });
+test('restaurant and menu filters ignore stray spaces and case', async () => {
+  const byCuisine = await get('/api/restaurants?cuisine=%20biryani%20');
+  assert.equal(byCuisine.status, 200);
+  assert.ok(byCuisine.body.length > 0);
+  assert.ok(byCuisine.body.every((r) => r.cuisine === 'Biryani'));
+  const veg = await get('/api/restaurants/r1/menu?veg=%20TRUE%20');
+  assert.equal(veg.status, 200);
+  assert.ok(veg.body.length > 0);
+  assert.ok(veg.body.every((item) => item.veg));
+});
