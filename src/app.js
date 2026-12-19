@@ -119,11 +119,15 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
   // List restaurants, optionally filtered by cuisine or area.
   app.get('/api/restaurants', (req, res) => {
     let result = restaurants;
-    if (req.query.cuisine) {
-      result = result.filter((r) => r.cuisine.toLowerCase() === String(req.query.cuisine).toLowerCase());
+    // Trim filter values: a copied URL often carries stray spaces
+    // (?cuisine=%20Biryani%20), which should still match.
+    const cuisine = String(req.query.cuisine || '').trim().toLowerCase();
+    const area = String(req.query.area || '').trim().toLowerCase();
+    if (cuisine) {
+      result = result.filter((r) => r.cuisine.toLowerCase() === cuisine);
     }
-    if (req.query.area) {
-      result = result.filter((r) => r.area.toLowerCase() === String(req.query.area).toLowerCase());
+    if (area) {
+      result = result.filter((r) => r.area.toLowerCase() === area);
     }
     res.json(result);
   });
@@ -142,7 +146,7 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
     if (!menu) {
       return res.status(404).json({ error: 'Restaurant not found' });
     }
-    const vegOnly = req.query.veg === 'true';
+    const vegOnly = String(req.query.veg || '').trim().toLowerCase() === 'true';
     res.json(vegOnly ? menu.filter((item) => item.veg) : menu);
   });
 
