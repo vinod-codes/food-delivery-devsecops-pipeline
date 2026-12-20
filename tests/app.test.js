@@ -353,3 +353,18 @@ test('restaurant and menu filters ignore stray spaces and case', async () => {
   assert.ok(veg.body.length > 0);
   assert.ok(veg.body.every((item) => item.veg));
 });
+
+test('restaurant and menu item IDs ignore stray spaces', async () => {
+  const one = await get('/api/restaurants/%20r1%20');
+  assert.equal(one.status, 200);
+  assert.equal(one.body.id, 'r1');
+  const menu = await get('/api/restaurants/%20r1%20/menu');
+  assert.equal(menu.status, 200);
+  assert.ok(menu.body.length > 0);
+  const placed = await post('/api/orders', {
+    restaurantId: ' r1 ',
+    items: [{ menuItemId: ' m1 ', quantity: 1 }],
+  });
+  assert.equal(placed.status, 201);
+  assert.equal(placed.body.restaurantId, 'r1');
+});
