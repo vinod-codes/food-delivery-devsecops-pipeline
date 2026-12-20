@@ -133,7 +133,8 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
   });
 
   app.get('/api/restaurants/:id', (req, res) => {
-    const restaurant = restaurants.find((r) => r.id === req.params.id);
+    // Trim stray spaces from a copied ID, like the filter values above.
+    const restaurant = restaurants.find((r) => r.id === String(req.params.id).trim());
     if (!restaurant) {
       return res.status(404).json({ error: 'Restaurant not found' });
     }
@@ -142,7 +143,7 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
 
   // Menu for one restaurant, optionally veg-only.
   app.get('/api/restaurants/:id/menu', (req, res) => {
-    const menu = menus[req.params.id];
+    const menu = menus[String(req.params.id).trim()];
     if (!menu) {
       return res.status(404).json({ error: 'Restaurant not found' });
     }
@@ -191,7 +192,12 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
   }
 
   app.post('/api/orders', orderRateLimiter, (req, res) => {
-    const { restaurantId, items, customerName } = req.body || {};
+    const { items, customerName } = req.body || {};
+    // IDs copied from a listing often carry stray spaces; trim them
+    // before lookup (and store the trimmed ID on the order).
+    const restaurantId = typeof req.body?.restaurantId === 'string'
+      ? req.body.restaurantId.trim()
+      : req.body?.restaurantId;
 
     if (!restaurantId || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: 'restaurantId and a non-empty items list are required' });
@@ -216,7 +222,8 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
       if (!item || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_QUANTITY_PER_ITEM) {
         return res.status(400).json({ error: `Each item needs a menuItemId and a whole-number quantity between 1 and ${MAX_QUANTITY_PER_ITEM}` });
       }
-      const dish = menu.find((m) => m.id === item.menuItemId);
+      const menuItemId = typeof item.menuItemId === 'string' ? item.menuItemId.trim() : item.menuItemId;
+      const dish = menu.find((m) => m.id === menuItemId);
       if (!dish) {
         return res.status(400).json({ error: `Unknown menuItemId: ${item.menuItemId}` });
       }
