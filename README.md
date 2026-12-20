@@ -10,7 +10,7 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
-[![Tests](https://img.shields.io/badge/Tests-20%2F20%20passing-brightgreen)](tests/app.test.js)
+[![Tests](https://img.shields.io/badge/Tests-21%2F21%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
@@ -407,6 +407,8 @@ The test suite (`tests/app.test.js`, run with `node --test tests/app.test.js`)
 - Wrong-method requests to known paths return 405 with an `Allow` header
 - Order placement is rate limited per IP (429 with `Retry-After` past
   30 orders/minute)
+- Restaurant and menu item IDs with stray spaces (copied from a listing)
+  still resolve, in lookups and in order placement
 
 Also run before every push:
 
