@@ -222,7 +222,13 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
       if (!item || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_QUANTITY_PER_ITEM) {
         return res.status(400).json({ error: `Each item needs a menuItemId and a whole-number quantity between 1 and ${MAX_QUANTITY_PER_ITEM}` });
       }
-      const menuItemId = typeof item.menuItemId === 'string' ? item.menuItemId.trim() : item.menuItemId;
+      // A missing, blank or non-string menuItemId is a malformed item,
+      // not an unknown dish: say so plainly instead of answering
+      // "Unknown menuItemId: undefined" (or echoing an object back).
+      if (typeof item.menuItemId !== 'string' || item.menuItemId.trim() === '') {
+        return res.status(400).json({ error: 'Each item needs a menuItemId (a non-empty string)' });
+      }
+      const menuItemId = item.menuItemId.trim();
       const dish = menu.find((m) => m.id === menuItemId);
       if (!dish) {
         return res.status(400).json({ error: `Unknown menuItemId: ${item.menuItemId}` });
