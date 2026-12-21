@@ -10,7 +10,7 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
-[![Tests](https://img.shields.io/badge/Tests-21%2F21%20passing-brightgreen)](tests/app.test.js)
+[![Tests](https://img.shields.io/badge/Tests-22%2F22%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
@@ -348,17 +348,17 @@ Other security choices in this project:
 ## Screenshots
 
 Real output from running the project locally (tests, app and Terraform
-re-run on 19 December 2026). These are
+re-run on 21 December 2026). These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
-### Unit tests — 20/20 passing (19 Dec 2026)
+### Unit tests — 22/22 passing (21 Dec 2026)
 
 ![npm test output](docs/screenshots/01-npm-test.svg)
 
-The 19 December 2026 run covers all 20 tests, including the lower-case
-order-ID lookup (16 December) and filter values with stray spaces/case
-(19 December).
+The 21 December 2026 run covers all 22 tests, including the lower-case
+order-ID lookup, filter/ID values with stray spaces/case, and a clear
+400 for a missing, blank or non-string `menuItemId` (21 December).
 
 ### App running locally — health check and order flow
 
@@ -409,6 +409,8 @@ The test suite (`tests/app.test.js`, run with `node --test tests/app.test.js`)
   30 orders/minute)
 - Restaurant and menu item IDs with stray spaces (copied from a listing)
   still resolve, in lookups and in order placement
+- A missing, blank or non-string `menuItemId` is rejected with a clear
+  400 naming the field, not reported as an unknown dish
 
 Also run before every push:
 
