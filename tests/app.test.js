@@ -354,6 +354,22 @@ test('restaurant and menu filters ignore stray spaces and case', async () => {
   assert.ok(veg.body.every((item) => item.veg));
 });
 
+test('POST /api/orders rejects a missing or non-string menuItemId clearly', async () => {
+  // Malformed items must not be reported as an unknown dish
+  // ("Unknown menuItemId: undefined"): the caller needs to know the
+  // field itself is missing or the wrong type.
+  for (const items of [
+    [{ quantity: 1 }],
+    [{ menuItemId: '   ', quantity: 1 }],
+    [{ menuItemId: 42, quantity: 1 }],
+    [{ menuItemId: null, quantity: 1 }],
+  ]) {
+    const res = await post('/api/orders', { restaurantId: 'r1', items });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error, 'Each item needs a menuItemId (a non-empty string)');
+  }
+});
+
 test('restaurant and menu item IDs ignore stray spaces', async () => {
   const one = await get('/api/restaurants/%20r1%20');
   assert.equal(one.status, 200);
