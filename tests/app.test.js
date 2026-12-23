@@ -385,11 +385,22 @@ test('restaurant and menu item IDs ignore stray spaces', async () => {
   assert.equal(placed.body.restaurantId, 'r1');
 });
 
-test('unknown menuItemId error shows trimmed ID', async () => {
-  const res = await post('/api/orders', {
+test('POST /api/orders normalises the customer name and trims unknown IDs in errors', async () => {
+  // Control/format characters in a name must not survive into the
+  // stored order (log forging / visual reordering), repeated
+  // whitespace collapses, and an unknown menuItemId is echoed
+  // trimmed, exactly as it was looked up.
+  const placed = await post('/api/orders', {
     restaurantId: 'r1',
-    items: [{ menuItemId: '  m99  ', quantity: 1 }],
+    customerName: '  Vinod\n\t  G\u202E ',
+    items: [{ menuItemId: 'm1', quantity: 1 }],
   });
-  assert.equal(res.status, 400);
-  assert.equal(res.body.error, 'Unknown menuItemId: m99');
+  assert.equal(placed.status, 201);
+  assert.equal(placed.body.customerName, 'Vinod G');
+  const unknown = await post('/api/orders', {
+    restaurantId: 'r1',
+    items: [{ menuItemId: '  nope  ', quantity: 1 }],
+  });
+  assert.equal(unknown.status, 400);
+  assert.equal(unknown.body.error, 'Unknown menuItemId: nope');
 });
