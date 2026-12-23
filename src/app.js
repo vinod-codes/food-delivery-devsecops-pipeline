@@ -231,7 +231,7 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
       const menuItemId = item.menuItemId.trim();
       const dish = menu.find((m) => m.id === menuItemId);
       if (!dish) {
-        return res.status(400).json({ error: `Unknown menuItemId: ${item.menuItemId}` });
+        return res.status(400).json({ error: `Unknown menuItemId: ${menuItemId}` });
       }
       // Merge a dish listed twice into one line instead of billing it
       // as two separate lines. The per-item cap applies to the merged

@@ -384,3 +384,12 @@ test('restaurant and menu item IDs ignore stray spaces', async () => {
   assert.equal(placed.status, 201);
   assert.equal(placed.body.restaurantId, 'r1');
 });
+
+test('unknown menuItemId error shows trimmed ID', async () => {
+  const res = await post('/api/orders', {
+    restaurantId: 'r1',
+    items: [{ menuItemId: '  m99  ', quantity: 1 }],
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error, 'Unknown menuItemId: m99');
+});
