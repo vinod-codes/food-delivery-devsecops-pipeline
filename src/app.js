@@ -249,13 +249,26 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
       }
     }
 
+    // Normalise the stored customer name the same way the other
+    // services in this portfolio do: control characters (newlines,
+    // escape codes) and Unicode format characters (bidi overrides,
+    // zero-width marks) must not survive into stored records or log
+    // lines, and repeated whitespace collapses to single spaces. A
+    // name made only of such characters falls back to Guest.
+    const cleanCustomerName = typeof customerName === 'string'
+      ? customerName
+        .replace(/[\u0000-\u001F\u007F-\u009F]+/g, ' ')
+        .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+      : '';
     const total = lines.reduce((sum, line) => sum + line.lineTotal, 0);
     const orderId = newOrderId();
     const order = {
       id: orderId,
       restaurantId,
       restaurantName: restaurant.name,
-      customerName: (customerName && customerName.trim()) || 'Guest',
+      customerName: cleanCustomerName || 'Guest',
       items: lines,
       total,
       currency: 'INR',
