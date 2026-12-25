@@ -147,7 +147,15 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
     if (!menu) {
       return res.status(404).json({ error: 'Restaurant not found' });
     }
-    const vegOnly = String(req.query.veg || '').trim().toLowerCase() === 'true';
+    // Only true/false (or no parameter) are meaningful here. A typo
+    // such as ?veg=treu used to fall through to the full menu, so the
+    // caller believed they were seeing veg-only dishes when they were
+    // not. Reject anything else instead of silently ignoring it.
+    const vegParam = String(req.query.veg || '').trim().toLowerCase();
+    if (vegParam !== '' && vegParam !== 'true' && vegParam !== 'false') {
+      return res.status(400).json({ error: 'veg must be true or false' });
+    }
+    const vegOnly = vegParam === 'true';
     res.json(vegOnly ? menu.filter((item) => item.veg) : menu);
   });
 
