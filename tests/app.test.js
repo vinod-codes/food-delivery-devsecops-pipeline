@@ -404,3 +404,14 @@ test('POST /api/orders normalises the customer name and trims unknown IDs in err
   assert.equal(unknown.status, 400);
   assert.equal(unknown.body.error, 'Unknown menuItemId: nope');
 });
+
+test('menu veg filter rejects values other than true or false', async () => {
+  // A typo such as ?veg=treu must not silently return the full menu:
+  // the caller would think every dish shown is vegetarian.
+  const typo = await get('/api/restaurants/r1/menu?veg=treu');
+  assert.equal(typo.status, 400);
+  assert.equal(typo.body.error, 'veg must be true or false');
+  const all = await get('/api/restaurants/r1/menu?veg=false');
+  assert.equal(all.status, 200);
+  assert.equal(all.body.length, 4);
+});
