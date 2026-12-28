@@ -10,7 +10,7 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
-[![Tests](https://img.shields.io/badge/Tests-24%2F24%20passing-brightgreen)](tests/app.test.js)
+[![Tests](https://img.shields.io/badge/Tests-25%2F25%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
@@ -348,15 +348,15 @@ Other security choices in this project:
 ## Screenshots
 
 Real output from running the project locally (tests, app and Terraform
-re-run on 25 December 2026). These are
+re-run on 28 December 2026). These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
-### Unit tests — 24/24 passing (25 Dec 2026)
+### Unit tests — 25/25 passing (28 Dec 2026)
 
 ![npm test output](docs/screenshots/01-npm-test.svg)
 
-The 25 December 2026 run covers all 24 tests, including the new menu veg-filter validation test (a typo such as ?veg=treu is rejected with 400 instead of silently returning the full menu), plus the lower-case
+The 28 December 2026 run covers all 25 tests, including the new repeated-filter test (a filter given twice, such as ?cuisine=Biryani&cuisine=Pizza, is rejected with 400 instead of silently matching nothing), the menu veg-filter validation test (a typo such as ?veg=treu is rejected with 400 instead of silently returning the full menu), plus the lower-case
 order-ID lookup, filter/ID values with stray spaces/case, a clear
 400 for a missing, blank or non-string `menuItemId`, and customer-name
 normalisation (control/format characters stripped, repeated whitespace
