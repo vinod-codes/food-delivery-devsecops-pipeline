@@ -116,13 +116,27 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
     res.json({ status: 'ok', service: 'foodfleet', uptimeSeconds: Math.floor(process.uptime()) });
   });
 
+  // A filter given twice (?cuisine=Biryani&cuisine=Pizza) arrives as
+  // an array, not a string. String()-ing it used to comma-join the
+  // values into a filter that matches nothing — an empty result that
+  // looks like "no such cuisine". Reject non-string filter values
+  // plainly instead of silently mangling them.
+  function singleFilterValue(value) {
+    if (value === undefined) return '';
+    if (typeof value !== 'string') return null;
+    return value.trim().toLowerCase();
+  }
+
   // List restaurants, optionally filtered by cuisine or area.
   app.get('/api/restaurants', (req, res) => {
     let result = restaurants;
     // Trim filter values: a copied URL often carries stray spaces
     // (?cuisine=%20Biryani%20), which should still match.
-    const cuisine = String(req.query.cuisine || '').trim().toLowerCase();
-    const area = String(req.query.area || '').trim().toLowerCase();
+    const cuisine = singleFilterValue(req.query.cuisine);
+    const area = singleFilterValue(req.query.area);
+    if (cuisine === null || area === null) {
+      return res.status(400).json({ error: 'cuisine and area filters must each be given at most once' });
+    }
     if (cuisine) {
       result = result.filter((r) => r.cuisine.toLowerCase() === cuisine);
     }
@@ -151,7 +165,10 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
     // such as ?veg=treu used to fall through to the full menu, so the
     // caller believed they were seeing veg-only dishes when they were
     // not. Reject anything else instead of silently ignoring it.
-    const vegParam = String(req.query.veg || '').trim().toLowerCase();
+    const vegParam = singleFilterValue(req.query.veg);
+    if (vegParam === null) {
+      return res.status(400).json({ error: 'veg must be given at most once' });
+    }
     if (vegParam !== '' && vegParam !== 'true' && vegParam !== 'false') {
       return res.status(400).json({ error: 'veg must be true or false' });
     }
