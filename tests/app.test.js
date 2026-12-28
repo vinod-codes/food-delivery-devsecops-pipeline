@@ -415,3 +415,18 @@ test('menu veg filter rejects values other than true or false', async () => {
   assert.equal(all.status, 200);
   assert.equal(all.body.length, 4);
 });
+
+test('repeated filter parameters are rejected, not silently mangled', async () => {
+  // ?cuisine=Biryani&cuisine=Pizza used to comma-join into a filter
+  // that matches nothing, which looks like a valid empty answer.
+  // The API now says plainly that each filter may be given once.
+  const repeated = await get('/api/restaurants?cuisine=Biryani&cuisine=Pizza');
+  assert.equal(repeated.status, 400);
+  assert.equal(repeated.body.error, 'cuisine and area filters must each be given at most once');
+  const repeatedVeg = await get('/api/restaurants/r1/menu?veg=true&veg=false');
+  assert.equal(repeatedVeg.status, 400);
+  assert.equal(repeatedVeg.body.error, 'veg must be given at most once');
+  const single = await get('/api/restaurants?area=Koramangala');
+  assert.equal(single.status, 200);
+  assert.ok(single.body.length >= 1);
+});
