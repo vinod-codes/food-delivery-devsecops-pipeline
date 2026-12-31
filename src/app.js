@@ -279,11 +279,15 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
     // escape codes) and Unicode format characters (bidi overrides,
     // zero-width marks) must not survive into stored records or log
     // lines, and repeated whitespace collapses to single spaces. A
-    // name made only of such characters falls back to Guest.
+    // name made only of such characters falls back to Guest. The two
+    // joiners are kept: U+200C (zero-width non-joiner) is part of
+    // correctly spelled Persian/Arabic names, and U+200D (zero-width
+    // joiner) holds multi-person emoji together — stripping either
+    // mangles a real name instead of protecting the record.
     const cleanCustomerName = typeof customerName === 'string'
       ? customerName
         .replace(/[\u0000-\u001F\u007F-\u009F]+/g, ' ')
-        .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '')
+        .replace(/[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '')
         .replace(/\s+/g, ' ')
         .trim()
       : '';
