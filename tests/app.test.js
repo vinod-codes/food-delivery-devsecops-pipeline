@@ -430,3 +430,17 @@ test('repeated filter parameters are rejected, not silently mangled', async () =
   assert.equal(single.status, 200);
   assert.ok(single.body.length >= 1);
 });
+
+test('customer name keeps joiner characters but strips bidi overrides', async () => {
+  // U+200C (zero-width non-joiner) is part of correctly spelled
+  // Persian/Arabic names and U+200D (zero-width joiner) holds
+  // multi-person emoji together, so both survive normalisation;
+  // U+202E (right-to-left override) must still be stripped.
+  const placed = await post('/api/orders', {
+    restaurantId: 'r1',
+    customerName: 'A\u200CB \u{1F468}\u200D\u{1F469}\u202E',
+    items: [{ menuItemId: 'm1', quantity: 1 }],
+  });
+  assert.equal(placed.status, 201);
+  assert.equal(placed.body.customerName, 'A\u200CB \u{1F468}\u200D\u{1F469}');
+});
