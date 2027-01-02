@@ -10,7 +10,7 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-Declarative-0072C6?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![Docker](https://img.shields.io/badge/Docker-Multi--stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-26.12-4E9BCD?logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
-[![Tests](https://img.shields.io/badge/Tests-26%2F26%20passing-brightgreen)](tests/app.test.js)
+[![Tests](https://img.shields.io/badge/Tests-27%2F27%20passing-brightgreen)](tests/app.test.js)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Setup](#setup-instructions) · [Pipeline](#devsecops-workflow) · [Screenshots](#screenshots) · [Testing](#testing) · [Cleanup](#cleanup-instructions)
@@ -348,15 +348,15 @@ Other security choices in this project:
 ## Screenshots
 
 Real output from running the project locally (tests, app and Terraform
-re-run on 31 December 2026). These are
+re-run on 2 January 2027). These are
 terminal transcripts rendered as SVG — the text is the verbatim output of
 the commands shown.
 
-### Unit tests — 26/26 passing (31 Dec 2026)
+### Unit tests — 27/27 passing (2 Jan 2027)
 
 ![npm test output](docs/screenshots/01-npm-test.svg)
 
-The 31 December 2026 run covers all 26 tests, including the new joiner-character customer-name test (zero-width joiner/non-joiner kept in names, bidi overrides still stripped), the repeated-filter test (a filter given twice, such as ?cuisine=Biryani&cuisine=Pizza, is rejected with 400 instead of silently matching nothing), the menu veg-filter validation test (a typo such as ?veg=treu is rejected with 400 instead of silently returning the full menu), plus the lower-case
+The 2 January 2027 run covers all 27 tests, including the new unpaired-surrogate customer-name test (half of a surrogate pair from a truncated emoji is stripped, whole emoji kept), the joiner-character customer-name test (zero-width joiner/non-joiner kept in names, bidi overrides still stripped), the repeated-filter test (a filter given twice, such as ?cuisine=Biryani&cuisine=Pizza, is rejected with 400 instead of silently matching nothing), the menu veg-filter validation test (a typo such as ?veg=treu is rejected with 400 instead of silently returning the full menu), plus the lower-case
 order-ID lookup, filter/ID values with stray spaces/case, a clear
 400 for a missing, blank or non-string `menuItemId`, and customer-name
 normalisation (control/format characters stripped, repeated whitespace
