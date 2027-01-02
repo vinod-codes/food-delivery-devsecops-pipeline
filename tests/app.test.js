@@ -444,3 +444,16 @@ test('customer name keeps joiner characters but strips bidi overrides', async ()
   assert.equal(placed.status, 201);
   assert.equal(placed.body.customerName, 'A\u200CB \u{1F468}\u200D\u{1F469}');
 });
+
+test('customer name strips unpaired surrogates but keeps whole emoji', async () => {
+  // JSON can carry half of a surrogate pair (a truncated emoji),
+  // which has no valid UTF-8 encoding; it must not be stored or
+  // returned. A whole pair (a real emoji) stays.
+  const placed = await post('/api/orders', {
+    restaurantId: 'r1',
+    customerName: 'Vinod\uD83D \u{1F468}',
+    items: [{ menuItemId: 'm1', quantity: 1 }],
+  });
+  assert.equal(placed.status, 201);
+  assert.equal(placed.body.customerName, 'Vinod \u{1F468}');
+});
