@@ -288,6 +288,11 @@ function createApp({ orderRateLimit = ORDER_RATE_LIMIT } = {}) {
       ? customerName
         .replace(/[\u0000-\u001F\u007F-\u009F]+/g, ' ')
         .replace(/[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '')
+        // Strip unpaired surrogates: JSON can carry half of a
+        // surrogate pair (a truncated emoji), which has no valid
+        // UTF-8 encoding and would be stored and returned as a
+        // replacement character. Whole pairs (real emoji) stay.
+        .replace(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, '')
         .replace(/\s+/g, ' ')
         .trim()
       : '';
